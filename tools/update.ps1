@@ -25,11 +25,11 @@ function Slug([string]$t) {
 $today = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
 
 # ---------- Chargement des données existantes ----------
-$idx = Read-Json "$D\index.json"
-$en = Read-Json "$T\en.json"
+$idx = Read-Json "$D/index.json"
+$en = Read-Json "$T/en.json"
 $blocData = [ordered]@{}
 foreach ($b in $idx.blocs) {
-  $f = "$D\$($b.id).json"; $al = New-Object Collections.ArrayList
+  $f = "$D/$($b.id).json"; $al = New-Object Collections.ArrayList
   # ConvertFrom-Json renvoie le tableau d'un bloc ; on énumère ses séries une à une (PS 5.1 et 7)
   if (Test-Path $f) { foreach ($s in @(Read-Json $f | ForEach-Object { $_ })) { if ($s -and $s.id) { [void]$al.Add($s) } } }
   $blocData[$b.id] = $al
@@ -168,12 +168,12 @@ foreach ($b in $idx.blocs) {
     $meta += [pscustomobject][ordered]@{ id = $s.id; name = $s.name; date = $s.date; official = $s.official; total = $total; n = @($s.cards).Count }
   }
   $newBlocs += [pscustomobject][ordered]@{ id = $b.id; name = $b.name; sets = $meta }
-  Write-Json "$D\$($b.id).json" @($sets)
+  Write-Json "$D/$($b.id).json" @($sets)
 }
 [void]$search.Append(']')
-[IO.File]::WriteAllText("$D\search.json", $search.ToString(), $utf8)
-Write-Json "$D\index.json" ([pscustomobject][ordered]@{ updated = $today; source = 'TCGdex (tcgdex.dev) + guide des prix Cardmarket'; blocs = $newBlocs })
-Write-Json "$T\en.json" $en
+[IO.File]::WriteAllText("$D/search.json", $search.ToString(), $utf8)
+Write-Json "$D/index.json" ([pscustomobject][ordered]@{ updated = $today; source = 'TCGdex (tcgdex.dev) + guide des prix Cardmarket'; blocs = $newBlocs })
+Write-Json "$T/en.json" $en
 
 # ---------- 3. Produits scellés ----------
 $prods = (Get-Text 'https://downloads.s3.cardmarket.com/productCatalog/productList/products_nonsingles_6.json' | ConvertFrom-Json).products
@@ -265,6 +265,6 @@ foreach ($p in $keep) {
 }
 [void]$items.Append(']')
 if ($n -lt 1000) { throw "Catalogue scelle incomplet ($n produits) : mise a jour annulee." }
-[IO.File]::WriteAllText("$D\sealed.json", $items.ToString(), $utf8)
+[IO.File]::WriteAllText("$D/sealed.json", $items.ToString(), $utf8)
 "Produits scelles: $n"
 "Termine ($today)."
