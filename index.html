@@ -654,7 +654,13 @@ let instEv=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#inst').hidden=false});
 window.addEventListener('appinstalled',()=>{$('#inst').hidden=true;st("L'app est installée : tu la retrouves sur ton bureau et dans le menu Démarrer.")});
 $('#inst').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#inst').hidden=true});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+  /* une nouvelle version vient d'être installée : on recharge une fois pour l'afficher */
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
+}
 
 /* ---------- Stockage local (IndexedDB) : collection + photos ---------- */
 const IDB=new Promise((res,rej)=>{const r=indexedDB.open('ma-collection',1);
