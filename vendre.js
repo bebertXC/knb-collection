@@ -6,6 +6,7 @@ const A = () => window.APP;
 const $ = s => document.querySelector(s);
 const root = () => $('#ven');
 const esc = s => A().esc(s);
+const I = n => A().ico(n);
 const eur = n => A().eur(n);
 const num = v => A().num(v);
 
@@ -301,25 +302,24 @@ function drawList() {
   const list = drafts.slice().sort((a, b) => b.created - a.created);
   const tot = list.filter(d => d.statut !== 'vendu').reduce((s, d) => s + num(d.prix), 0);
   root().innerHTML =
-    '<div class="bin-hero ven-hero"><h2>Vendre une carte</h2>' +
-    '<p>Prends ta carte en photo : l\'app la reconnaît, te propose un prix et prépare l\'annonce Vinted (titre, description, prix). Tu n\'as plus qu\'à copier-coller.</p>' +
-    '<div class="ven-go"><button type="button" id="vlive" class="cmb ven-cam">📷 Scanner une carte</button><input id="vcam" type="file" accept="image/*" capture="environment" hidden>' +
-    '<label class="btn">🖼️ Choisir une photo<input id="vpick" type="file" accept="image/*" hidden></label>' +
-    '<button type="button" id="vman">🔎 Chercher la carte</button></div></div>' +
-    '<h3 class="ven-h">Mes annonces prêtes <span class="mute">' + list.length + (list.length ? ' · ' + esc(eur(tot)) + ' à vendre' : '') + '</span></h3>' +
+    '<div class="page-head"><div><h2>Vendre</h2><p>Scanne une carte : l\'app la reconnaît, propose un prix et prépare l\'annonce Vinted (titre, description, prix), prête à copier.</p></div>' +
+    '<div class="acts-h ven-go"><button type="button" id="vman">' + I('search') + 'Chercher</button>' +
+    '<label class="btn">' + I('image') + 'Importer une photo<input id="vpick" type="file" accept="image/*" hidden></label>' +
+    '<button type="button" id="vlive" class="primary">' + I('camera') + 'Scanner une carte</button><input id="vcam" type="file" accept="image/*" capture="environment" hidden></div></div>' +
+    '<h3 class="section-t" style="margin-top:8px">Mes annonces <span class="mute">' + list.length + (list.length ? ' · ' + esc(eur(tot)) + ' à vendre' : '') + '</span></h3>' +
     (list.length ? '<div class="ven-list">' + list.map(d =>
       '<button type="button" class="ven-item" data-d="' + esc(d.id) + '">' +
       '<span class="ven-th">' + (photoUrl(d.photo) || d.img ? '<img alt="" src="' + esc(photoUrl(d.photo) || A().offImg(d.img)) + '">' : '') + '</span>' +
       '<span class="ven-tx"><b>' + esc(d.n) + '</b><small>' + esc(d.set) + ' · ' + esc(fno(d.l, d.off)) + '</small>' +
       '<span class="ven-st ' + esc(d.statut || 'pret') + '">' + esc(st[d.statut] || 'Prête') + '</span></span>' +
       '<span class="ven-pr">' + esc(eur(d.prix)) + '</span></button>').join('') + '</div>'
-      : '<p class="mute">Aucune annonce pour l\'instant. Scanne ta première carte !</p>') +
+      : '<div class="panel mute">Aucune annonce pour l\'instant. Scanne ta première carte pour préparer une annonce.</div>') +
     '<details class="ven-ship"><summary>Mon texte d\'envoi (ajouté à chaque annonce)</summary>' +
     '<textarea id="vship" rows="4">' + esc(ship()) + '</textarea><p class="mute">Enregistré automatiquement.</p></details>';
 }
 function drawScan() {
   const s = scan || {};
-  let h = '<div class="ven-top"><button type="button" id="vback">← Retour</button><h2>Quelle carte ?</h2></div>';
+  let h = '<div class="ven-top"><button type="button" id="vback" class="ghost">' + I('back') + 'Retour</button><h2>Quelle carte ?</h2></div>';
   if (s.url) h += '<img class="ven-shot" alt="Ta photo" src="' + esc(s.url) + '">';
   if (s.busy) h += '<p class="stl ven-busy">' + esc(s.busy) + '</p>';
   if (s.cands && s.cands.length) {
@@ -329,7 +329,7 @@ function drawScan() {
         '<b>' + esc(x.n) + '</b><small>' + esc(x.setName) + ' · ' + esc(fno(x.l, x.off)) + '</small>' +
         '<small>' + (x.p ? 'Cote ' + esc(eur(x.p)) : 'Pas de cote') + '</small></button>').join('') + '</div>';
   } else if (s.done) h += '<p>' + (s.fromText ? 'Je n\'ai pas réussi à lire la carte. Cherche-la par son nom et son numéro :' : 'Aucune carte trouvée.') + '</p>';
-  h += '<form id="vsf" class="ven-sf"><input id="vsq" placeholder="Ex. : Dracaufeu 4/102" autocomplete="off" value="' + esc(s.q || '') + '"><button class="cmb">Chercher</button></form>' +
+  h += '<form id="vsf" class="ven-sf"><input id="vsq" placeholder="Ex. : Dracaufeu 4/102" autocomplete="off" value="' + esc(s.q || '') + '"><button class="primary">' + I('search') + 'Chercher</button></form>' +
     '<p class="mute">Astuce : le numéro est en bas de la carte (ex. 025/165).</p>';
   root().innerHTML = h;
 }
@@ -374,9 +374,9 @@ async function openCam() {
   const el = document.createElement('div'); el.className = 'ven-ov';
   el.innerHTML = '<video playsinline muted autoplay></video><div class="ven-frame"><i></i><i></i><i></i><i></i></div>' +
     '<p class="ven-tip">Place la carte dans le cadre, bien à plat, sans reflet</p>' +
-    '<div class="ven-bar"><button type="button" data-cam="x" aria-label="Fermer">✕</button>' +
+    '<div class="ven-bar"><button type="button" data-cam="x" aria-label="Fermer">' + I('x') + '</button>' +
     '<button type="button" data-cam="shot" class="ven-shoot" aria-label="Prendre la photo"></button>' +
-    '<button type="button" data-cam="torch" aria-label="Flash" hidden>⚡</button></div>';
+    '<button type="button" data-cam="torch" aria-label="Flash" hidden>' + I('zap') + '</button></div>';
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
   cam = { el, torch: false };
   try {
@@ -447,12 +447,12 @@ function drawEdit() {
   const pu = photoUrl(d.photo);
   const vq = encodeURIComponent((d.n + ' ' + fno(d.l, d.off)).trim());
   root().innerHTML =
-    '<div class="ven-top"><button type="button" id="vback">← Mes annonces</button><h2>' + esc(d.n) + '</h2></div>' +
+    '<div class="ven-top"><button type="button" id="vback" class="ghost">' + I('back') + 'Mes annonces</button><h2>' + esc(d.n) + '</h2></div>' +
     '<div class="ven-ed">' +
     '<div class="ven-ph">' + (pu ? '<img alt="Ta photo" src="' + esc(pu) + '">' : (d.img ? '<img alt="" src="' + esc(A().offImg(d.img, 'high')) + '">' : '')) +
     '<div class="ven-row">' +
-    '<label class="btn">📷 ' + (pu ? 'Changer la photo' : 'Ajouter ta photo') + '<input id="vrep" type="file" accept="image/*" capture="environment" hidden></label>' +
-    (pu ? '<button type="button" id="vshare">⬇️ Photo</button>' : '') + '</div>' +
+    '<label class="btn">' + I('camera') + (pu ? 'Changer la photo' : 'Ajouter ta photo') + '<input id="vrep" type="file" accept="image/*" capture="environment" hidden></label>' +
+    (pu ? '<button type="button" id="vshare">' + I('download') + 'Enregistrer la photo</button>' : '') + '</div>' +
     (pu ? '' : '<p class="mute">Sur Vinted, mets une vraie photo de ta carte (recto et verso).</p>') + '</div>' +
     '<div class="ven-form">' +
     '<label>État<select id="vetat">' + ETATS.map(e => '<option value="' + e[0] + '"' + (e[0] === d.etat ? ' selected' : '') + '>' + esc(e[1]) + '</option>').join('') + '</select></label>' +
@@ -463,12 +463,12 @@ function drawEdit() {
     '<div><span>Prix conseillé</span><b>' + (sug ? esc(eur(sug)) : '–') + '</b></div></div>' +
     '<p class="mute ven-small">Cotes Cardmarket toutes langues ; le prix conseillé tient compte de l\'état. Compare avec les annonces Vinted avant de publier.</p>' +
     '<label>Ton prix (€)<input id="vprix" inputmode="decimal" value="' + esc(String(d.prix || '').replace('.', ',')) + '"></label>' +
-    '<div class="ven-row"><a class="btn" target="_blank" rel="noopener" href="https://www.vinted.fr/catalog?search_text=' + vq + '">Voir les prix sur Vinted</a>' +
-    '<a class="btn" target="_blank" rel="noopener" href="' + esc(A().cmLink(d)) + '">Voir sur Cardmarket</a></div>' +
+    '<div class="ven-row"><a class="btn" target="_blank" rel="noopener" href="https://www.vinted.fr/catalog?search_text=' + vq + '">' + I('ext') + 'Prix sur Vinted</a>' +
+    '<a class="btn" target="_blank" rel="noopener" href="' + esc(A().cmLink(d)) + '">' + I('ext') + 'Cardmarket</a></div>' +
     '</div></div>' +
-    '<div class="ven-out"><div class="ven-hd"><h3>Titre</h3><button type="button" class="cmb" data-copy="t">Copier</button></div><p class="ven-box" id="vtitle">' + esc(title) + '</p>' +
-    '<div class="ven-hd"><h3>Description</h3><button type="button" class="cmb" data-copy="d">Copier</button></div><pre class="ven-box" id="vdesc">' + esc(desc) + '</pre>' +
-    '<div class="ven-hd"><h3>Prix</h3><button type="button" class="cmb" data-copy="p">Copier</button></div><p class="ven-box">' + esc(eur(d.prix)) + '</p>' +
+    '<div class="ven-out"><div class="ven-hd"><h3>Titre</h3><button type="button" class="cmb" data-copy="t">' + I('copy') + 'Copier</button></div><p class="ven-box" id="vtitle">' + esc(title) + '</p>' +
+    '<div class="ven-hd"><h3>Description</h3><button type="button" class="cmb" data-copy="d">' + I('copy') + 'Copier</button></div><pre class="ven-box" id="vdesc">' + esc(desc) + '</pre>' +
+    '<div class="ven-hd"><h3>Prix</h3><button type="button" class="cmb" data-copy="p">' + I('copy') + 'Copier</button></div><p class="ven-box">' + esc(eur(d.prix)) + '</p>' +
     '<p class="stl" id="vmsg"></p>' +
     '<div class="ven-row"><label>Statut <select id="vstat"><option value="pret"' + (d.statut === 'pret' ? ' selected' : '') + '>Prête</option><option value="pub"' + (d.statut === 'pub' ? ' selected' : '') + '>Publiée sur Vinted</option><option value="vendu"' + (d.statut === 'vendu' ? ' selected' : '') + '>Vendue</option></select></label>' +
     '<button type="button" class="danger" id="vdel">Supprimer l\'annonce</button></div></div>';

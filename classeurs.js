@@ -128,7 +128,7 @@ function drawList() {
   const r = root();
   r.innerHTML =
     '<div class="bin-top"><div><h2>Mes classeurs</h2><p class="mute">Connecté : ' + esc(user.email) + '</p></div>' +
-    '<div class="bin-act"><button type="button" class="primary" data-a="new">+ Nouveau classeur</button><button type="button" data-a="out">Se déconnecter</button></div></div>' +
+    '<div class="bin-act"><button type="button" class="primary" data-a="new">' + A().ico('plus') + 'Nouveau classeur</button><button type="button" data-a="out">Se déconnecter</button></div></div>' +
     '<p id="binMsg" class="stl" role="status"></p>' +
     (binders.length ? '<div class="bins" id="bins"></div>' :
       '<div class="bin-hero"><p>Tu n\'as pas encore de classeur. Crée ton premier master set avec « Nouveau classeur ».</p></div>');
@@ -152,14 +152,14 @@ async function drawBinder() {
   if (!b) { view.binder = null; drawList(); return; }
   const r = root();
   const sd = await setData(b.setId).catch(() => null);
-  if (!sd) { r.innerHTML = '<button type="button" class="back" data-a="back">← Mes classeurs</button><p class="stl">Cette série n\'a pas pu être chargée.</p>'; return; }
+  if (!sd) { r.innerHTML = '<button type="button" class="back ghost" data-a="back">' + A().ico('back') + 'Mes classeurs</button><p class="stl">Cette série n\'a pas pu être chargée.</p>'; return; }
   const st = stats(b, sd), own = b.owned || {}, pc = st.all ? st.n / st.all * 100 : 0, off = A().num(sd.s.official);
   let list = st.sl.filter(x => view.filter === 'all' || (view.filter === 'own') === !!own[encK(x.k)]);
   if (view.sort === 'price') list = list.slice().sort((x, y) => A().num(y.c.p) - A().num(x.c.p));
   const opt = (v, l, cur) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + l + '</option>';
   const keepScroll = window.scrollY;
   r.innerHTML =
-    '<button type="button" class="back" data-a="back">← Mes classeurs</button>' +
+    '<button type="button" class="back ghost" data-a="back">' + A().ico('back') + 'Mes classeurs</button>' +
     '<div class="shead"><div><h2>' + esc(b.name) + '</h2><p>' + esc(sd.s.name) + ' · ' + esc(sd.b.name) + (b.reverse ? ' · master set avec reverses' : '') + '</p>' +
     '<div class="bar" style="margin-top:10px;max-width:460px"><i style="width:' + pc.toFixed(1) + '%"></i></div><p style="margin-top:4px">' + st.n + ' / ' + st.all + ' emplacements · ' + Math.floor(pc) + ' %</p></div>' +
     '<div class="bin-act"><button type="button" data-a="rename">Renommer</button><button type="button" class="danger" data-a="del">Supprimer</button></div></div>' +
@@ -182,7 +182,7 @@ async function drawBinder() {
 function dlg() {
   let d = $('#bdlg'); if (d) return d;
   d = document.createElement('dialog'); d.id = 'bdlg'; d.style.width = 'min(520px,calc(100vw - 24px))';
-  d.innerHTML = '<form id="bform" novalidate><div class="dh"><h2>Nouveau classeur</h2><button type="button" data-a="bx">Fermer</button></div>' +
+  d.innerHTML = '<form id="bform" novalidate><div class="dh"><h2>Nouveau classeur</h2><button type="button" data-a="bx" aria-label="Fermer"><svg class="ico"><use href="#i-x"/></svg></button></div>' +
     '<div class="cbody"><label class="fl">Bloc<select id="bBloc"></select></label><label class="fl">Série<select id="bSet"></select></label>' +
     '<label class="fl">Nom du classeur<input id="bName" maxlength="80"></label>' +
     '<label class="chk"><input type="checkbox" id="bRev" checked> Master set : inclure les versions reverse</label>' +
