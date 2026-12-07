@@ -21,14 +21,25 @@ const ETATS = [
 ];
 const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 
-let drafts = load();
+let drafts = [], who = null;   // annonces du compte connecté (une liste par compte sur cet appareil)
 let view = { mode: 'list', id: null };
 let scan = null;          // { blob, url, text, cands:[...] , busy }
 let worker = null, tessLoading = null;
 
-function load() { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch (e) { return []; } }
-function save() { localStorage.setItem(LS, JSON.stringify(drafts)); }
-const ship = () => localStorage.getItem(LS_SHIP) ?? SHIP0;
+const key = k => k + ':' + who;
+function load() { try { return JSON.parse(localStorage.getItem(key(LS))) || []; } catch (e) { return []; } }
+// Change de compte : charge ses annonces. Les annonces d'avant les comptes reviennent au premier compte connecté.
+function useUser(uid) {
+  if (who === uid) return;
+  who = uid; view = { mode: 'list', id: null }; scan = null;
+  for (const k of [LS, LS_SHIP]) {
+    const old = localStorage.getItem(k);
+    if (old != null) { if (localStorage.getItem(key(k)) == null) localStorage.setItem(key(k), old); localStorage.removeItem(k); }
+  }
+  drafts = load();
+}
+function save() { if (who) localStorage.setItem(key(LS), JSON.stringify(drafts)); }
+const ship = () => localStorage.getItem(key(LS_SHIP)) ?? SHIP0;
 const photoUrl = id => id ? A().PH.get(id) || '' : '';
 
 /* ---------- Lecture de la carte (OCR) ---------- */
@@ -297,7 +308,7 @@ function gate() {
   const au = window.AUTH;
   if (!au || au.user === undefined) { root().innerHTML = '<p class="stl">Connexion…</p>'; return false; }
   if (!au.enabled) { root().innerHTML = '<div class="bin-hero"><h2>Vendre</h2><p class="mute">Cet espace demande un compte, mais la connexion n\'est pas encore activée sur le site.</p></div>'; return false; }
-  if (au.user) return true;
+  if (au.user) { useUser(au.user.uid); return true; }
   closeCam();
   root().innerHTML =
     '<div class="bin-hero"><h2>Vendre</h2><p>Connecte-toi pour scanner tes cartes et préparer tes annonces Vinted : reconnaissance de la carte, <b>prix conseillé</b> selon l\'état, titre et description prêts à copier.</p>' +
@@ -518,7 +529,7 @@ function wire() {
     if (id === 'vnote') { upd({ note: e.target.value.trim() }); draw(); return; }
     if (id === 'vprix') { const v = num(String(e.target.value).replace(',', '.')); upd({ prix: v > 0 ? Math.round(v * 100) / 100 : 0 }); draw(); return; }
   });
-  r.addEventListener('input', e => { if (e.target.id === 'vship') localStorage.setItem(LS_SHIP, e.target.value); });
+  r.addEventListener('input', e => { if (e.target.id === 'vship' && who) localStorage.setItem(key(LS_SHIP), e.target.value); });
   r.addEventListener('submit', async e => {
     if (e.target.id !== 'vsf') return; e.preventDefault();
     const q = $('#vsq').value.trim(); if (!q) return;

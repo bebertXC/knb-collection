@@ -331,16 +331,49 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 .ven-bar .ven-shoot{width:72px;height:72px;background:#fff;border:4px solid rgba(255,255,255,.4);background-clip:padding-box}
 .ven-bar .ven-shoot:active{transform:scale(.93)}
 
+/* ---------- Mon compte ---------- */
+.acct-btn{display:inline-flex;align-items:center;gap:10px;margin-left:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--bd);background:var(--s1);color:var(--tx2);text-decoration:none;font-size:14px;font-weight:550;white-space:nowrap;flex:none;transition:background .15s,border-color .15s}
+.acct-btn:hover{background:var(--s2);border-color:var(--bd2);color:var(--tx)}
+.acct-btn[aria-current=page]{border-color:var(--acb);color:var(--tx)}
+.acct-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--s3);color:var(--tx2);font-size:13px;font-weight:700;flex:none}
+.acct-av .ico{width:16px;height:16px}
+.acct-btn.in .acct-av{background:var(--ac);color:#fff}
+.acc-grid{display:grid;gap:16px;max-width:760px}
+.acc-id{display:flex;align-items:center;gap:16px}
+.acc-id .acct-av{width:56px;height:56px;font-size:22px;background:var(--ac);color:#fff}
+.acc-id .acct-av .ico{width:26px;height:26px}
+.acc-id b{display:block;font-size:18px;font-weight:650;word-break:break-all}
+.acc-id small{color:var(--tx3);font-size:13px}
+.panel h3{font-size:15px;font-weight:650;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.panel h3 .ico{width:18px;height:18px;color:var(--ac2)}
+.panel>p.mute{font-size:13px;margin-bottom:14px}
+.acc-f{display:grid;gap:12px}
+.acc-f .fl{max-width:420px}
+.acc-f .acts-h{justify-content:flex-start}
+.acc-ok{color:var(--pos);font-size:13px;min-height:1.3em}
+.acc-msg{font-size:13px;min-height:1.3em}
+.acc-msg.err{color:var(--neg)}.acc-msg.ok{color:var(--pos)}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:650;padding:2px 8px;border-radius:999px;border:1px solid var(--bd);color:var(--tx2);text-transform:uppercase;letter-spacing:.04em}
+.badge.ok{color:var(--pos);border-color:color-mix(in srgb,var(--pos) 40%,transparent)}
+.badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.acc-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--bd)}
+.acc-row:first-of-type{border-top:0}
+.acc-row span{color:var(--tx3);font-size:12px;font-weight:550;text-transform:uppercase;letter-spacing:.05em;display:block}
+.acc-row b{font-weight:550;word-break:break-all}
+.acc-soon{opacity:.75}
+
 /* ---------- Téléphone ---------- */
 @media(max-width:900px){
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabs a{padding:8px 10px}
   .tabs .tl{display:none}.tabs .ts{display:inline}
+  .acct-l{display:none}.acct-btn{padding:4px}
 }
 @media(max-width:700px){
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .appbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(11,12,21,.96)}
   .appbar .wrap{height:56px}
+  .acct-btn{margin-left:auto}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;gap:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(14,16,28,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--bd);padding:4px 4px env(safe-area-inset-bottom)}
   .tabs a{flex-direction:column;gap:3px;padding:6px 2px;font-size:11px;font-weight:550;border-radius:var(--r1);justify-content:center}
   .tabs a[aria-current=page]{background:transparent;box-shadow:none;color:var(--ac2)}
@@ -394,6 +427,10 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
   <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
   <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
@@ -411,6 +448,7 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
       <a href="#vendre" id="tVen"><svg class="ico"><use href="#i-tag"/></svg><span class="tl">Vendre</span><span class="ts">Vendre</span><svg class="ico lock" aria-label="compte requis"><use href="#i-lock"/></svg></a>
       <a href="#classeurs" id="tBin"><svg class="ico"><use href="#i-folder"/></svg><span class="tl">Mes classeurs</span><span class="ts">Classeurs</span><svg class="ico lock" aria-label="compte requis"><use href="#i-lock"/></svg></a>
     </nav>
+    <a href="#compte" id="tAcc" class="acct-btn" aria-label="Mon compte"><span class="acct-av" id="accAv"><svg class="ico"><use href="#i-user"/></svg></span><span class="acct-l" id="accL">Se connecter</span></a>
   </div>
 </header>
 <section class="summary" aria-label="Résumé de la collection">
@@ -426,6 +464,7 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
   </div>
 </section>
 <main id="vVen" hidden><div class="wrap"><section id="ven" aria-live="polite"><p class="stl">Chargement…</p></section></div></main>
+<main id="vAcc" hidden><div class="wrap"><section id="acc" aria-live="polite"><p class="stl">Chargement…</p></section></div></main>
 <main id="vBin" hidden><div class="wrap"><section id="bin" aria-live="polite"><p class="stl">Chargement…</p></section></div></main>
 <main id="vSenc" hidden>
   <div class="wrap">
@@ -1134,12 +1173,12 @@ sencHook=()=>{if(!SP||$('#vSenc').hidden)return;if(sev.mode==='set'&&sCur)drawSS
 
 async function route(){
   const hs=location.hash;
-  const v=hs==='#encyclopedie'?'enc':hs==='#encyclo-scelle'?'senc':hs==='#scelle'?'sea':hs.startsWith('#classeurs')?'bin':hs==='#vendre'?'ven':'col';
-  $('#vEnc').hidden=v!=='enc';$('#vSenc').hidden=v!=='senc';$('#vSea').hidden=v!=='sea';$('#vCol').hidden=v!=='col';$('#vBin').hidden=v!=='bin';$('#vVen').hidden=v!=='ven';
+  const v=hs==='#encyclopedie'?'enc':hs==='#encyclo-scelle'?'senc':hs==='#scelle'?'sea':hs.startsWith('#classeurs')?'bin':hs==='#vendre'?'ven':hs==='#compte'?'acc':'col';
+  $('#vEnc').hidden=v!=='enc';$('#vSenc').hidden=v!=='senc';$('#vSea').hidden=v!=='sea';$('#vCol').hidden=v!=='col';$('#vBin').hidden=v!=='bin';$('#vVen').hidden=v!=='ven';$('#vAcc').hidden=v!=='acc';
   document.body.dataset.view=v;
-  const ct={col:'#tCol',sea:'#tSea',enc:'#tEnc',senc:'#tEnc',bin:'#tBin',ven:'#tVen'}[v];
+  const ct={col:'#tCol',sea:'#tSea',enc:'#tEnc',senc:'#tEnc',bin:'#tBin',ven:'#tVen',acc:'#tAcc'}[v];
   if(v==='ven'){if(window.VEN)window.VEN.route();else window.addEventListener('ven-ready',()=>window.VEN.route(),{once:true})}
-  ['#tCol','#tSea','#tEnc','#tBin','#tVen'].forEach(t=>{if(t===ct)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
+  ['#tCol','#tSea','#tEnc','#tBin','#tVen','#tAcc'].forEach(t=>{if(t===ct)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
   if(v!=='enc'&&addMode)endAdd();
   if(v!=='senc'&&addModeS)endSAdd();
   if(v==='enc'){
@@ -1147,6 +1186,7 @@ async function route(){
     if(!EI){try{await loadIndex();est('');home()}catch(e){est("L'encyclopédie n'a pas pu être chargée.")}}
     else encHook();
   }
+  if(v==='acc'){if(window.ACC)window.ACC.route();else window.addEventListener('acc-ready',()=>window.ACC.route(),{once:true})}
   if(v==='bin'){if(window.BIN)window.BIN.route();else window.addEventListener('bin-ready',()=>window.BIN.route(),{once:true})}
   if(v==='senc'){
     if(addModeS){const q=$('#sq');q.classList.add('hot');$('#vSenc').scrollIntoView({block:'start'});try{q.focus({preventScroll:true})}catch(e){}}
@@ -1173,5 +1213,6 @@ route();
 </script>
 <script type="module" src="classeurs.js"></script>
 <script type="module" src="vendre.js"></script>
+<script type="module" src="compte.js"></script>
 </body>
 </html>

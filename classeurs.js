@@ -64,6 +64,9 @@ const ERR = {
   'auth/too-many-requests': 'Trop d\'essais. Réessaie dans quelques minutes.',
   'auth/network-request-failed': 'Pas de connexion internet.',
   'auth/unauthorized-domain': 'Ce site n\'est pas encore autorisé dans Firebase (domaines autorisés).',
+  'auth/requires-recent-login': 'Par sécurité, reconnecte-toi puis réessaie.',
+  'auth/operation-not-allowed': 'Cette modification n\'est pas activée pour le moment.',
+  'auth/invalid-new-email': 'Nouvelle adresse e-mail invalide.',
   'permission-denied': 'Accès refusé par la base de données (règles de sécurité).'
 };
 const errText = e => ERR[e && e.code] || 'Une erreur est survenue. Réessaie dans un instant.';
@@ -285,7 +288,7 @@ async function authAct(act, f) {
 
 /* ---------- Navigation ---------- */
 // État du compte, lu par les autres onglets (Vendre…)
-window.AUTH = { get enabled() { return !!CONFIG; }, get user() { return user; }, loginForm };
+window.AUTH = { get enabled() { return !!CONFIG; }, get user() { return user; }, get fb() { return fb; }, get auth() { return auth; }, loginForm, errText };
 window.BIN = {
   route() {
     const m = location.hash.match(/^#classeurs\/(.+)$/);
