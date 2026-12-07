@@ -303,6 +303,47 @@ header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28
 header .wrap>h1,header .wrap>.sub,header .wrap>.stats{grid-column:1;max-width:none}
 .logo{position:relative;right:auto;top:auto;grid-column:2;grid-row:1/span 3;width:clamp(170px,19vw,250px);margin:-18px -10px -18px 0}
 @media(max-width:600px){header .wrap>h1{font-size:clamp(20px,6.6vw,28px);letter-spacing:.02em;overflow-wrap:anywhere}header .wrap>.stats{grid-column:1/-1}.logo{grid-row:1/span 2;width:118px;margin:-10px -12px -6px 0}}
+/* Mes classeurs */
+.tabs .lock{color:#f0abfc;font-size:12px;margin-left:4px}
+.bin-hero{margin-top:18px;padding:22px 24px;border-radius:20px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--glow);max-width:760px}
+.bin-hero h2,.bin-top h2{font-family:Orbitron,'Exo 2',sans-serif;font-weight:700;letter-spacing:.04em;margin:0 0 8px;font-size:24px}
+.bin-hero p{margin:6px 0}
+.auth{max-width:420px;margin-top:16px;display:grid;gap:12px;padding:20px;border-radius:18px;background:var(--glass);border:1px solid var(--line)}
+.auth label,.fl{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
+.auth-b{display:flex;gap:10px;flex-wrap:wrap}.auth-b>*{flex:1}
+.linkb{background:none;border:0;color:var(--blue);text-decoration:underline;min-height:0;padding:2px 0;justify-self:start;box-shadow:none}
+.linkb:hover{box-shadow:none;color:#fff}
+.auth-msg{margin:0;color:#fda4af;font-size:14px;min-height:1.3em}
+.bin-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:18px}
+.bin-top h2{margin:0}.bin-top p{margin:2px 0 0}
+.bin-act{display:flex;gap:10px;flex-wrap:wrap}
+.danger{color:#fda4af;border-color:rgba(251,113,133,.45)}
+.bins{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.bincard{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left;white-space:normal;padding:16px;border-radius:18px;min-height:150px;background:var(--glass)}
+.bincard b{font-size:17px}
+.binnums{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.binnums b{display:block;font-family:Orbitron,sans-serif;font-size:17px;color:#e0f2fe}
+.binnums .left,.binstats .hl b{color:#f0abfc}
+.binstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:4px}
+.binstats div{padding:12px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--line)}
+.binstats .hl{border-color:rgba(240,171,252,.55);box-shadow:0 0 22px rgba(192,38,211,.25)}
+.binstats span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.binstats b{font-family:Orbitron,sans-serif;font-size:26px;font-weight:700}
+.binstats small{display:block;color:var(--mute);font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;padding:12px 0 40px}
+.slot{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:14px;white-space:normal;text-align:left;background:rgba(10,12,32,.55)}
+.slot .sim{position:relative;display:block;aspect-ratio:63/88;border-radius:9px;overflow:hidden;background:#0b0d24}
+.slot img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) brightness(.55);transition:filter .2s}
+.slot i{position:absolute;inset:0;display:grid;place-items:center;padding:8px;text-align:center;font-style:normal;color:var(--mute);font-size:13px}
+.slot em{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;color:#fff;background:linear-gradient(90deg,#06b6d4,#c026d3)}
+.slot u{position:absolute;right:6px;bottom:6px;text-decoration:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#03121a;background:#5eead4;box-shadow:0 0 12px rgba(94,234,212,.8)}
+.slot.has{border-color:rgba(94,234,212,.6);box-shadow:0 0 16px rgba(94,234,212,.18)}
+.slot.has img,.slot:hover img{filter:none}
+.slot.rev .sim::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,transparent 30%,rgba(255,255,255,.18) 45%,rgba(167,139,250,.25) 55%,transparent 70%);pointer-events:none}
+.slot .sn{font-size:12px;color:var(--mute);line-height:1.3}
+.slot .sp{font-weight:700;font-size:13px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600}.chk input{width:20px;height:20px;min-height:0}
+@media(max-width:600px){.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot .sn{font-size:11px}.binstats b{font-size:20px}}
 </style>
 </head>
 <body>
@@ -323,7 +364,8 @@ header .wrap>h1,header .wrap>.sub,header .wrap>.stats{grid-column:1;max-width:no
     </div>
   </div>
 </header>
-<nav class="tabs" aria-label="Vues"><a href="#collection" id="tCol" aria-current="page">Mes cartes</a><a href="#scelle" id="tSea">Mon scellé</a><a href="#encyclopedie" id="tEnc">Encyclopédie</a></nav>
+<nav class="tabs" aria-label="Vues"><a href="#collection" id="tCol" aria-current="page">Mes cartes</a><a href="#scelle" id="tSea">Mon scellé</a><a href="#encyclopedie" id="tEnc">Encyclopédie</a><a href="#classeurs" id="tBin">Mes classeurs <span class="lock" aria-hidden="true">✦</span></a></nav>
+<main class="band" id="vBin" hidden style="padding-top:0"><div class="wrap"><section id="bin" aria-live="polite"><p class="stl">Chargement…</p></section></div></main>
 <main class="band" id="vSenc" hidden style="padding-top:0">
   <div class="wrap">
     <nav class="seg" aria-label="Encyclopédie"><a href="#encyclopedie">Cartes</a><a href="#encyclo-scelle" aria-current="page">Scellé</a></nav>
@@ -991,10 +1033,10 @@ sencHook=()=>{if(!SP||$('#vSenc').hidden)return;if(sev.mode==='set'&&sCur)drawSS
 
 async function route(){
   const hs=location.hash;
-  const v=hs==='#encyclopedie'?'enc':hs==='#encyclo-scelle'?'senc':hs==='#scelle'?'sea':'col';
-  $('#vEnc').hidden=v!=='enc';$('#vSenc').hidden=v!=='senc';$('#vSea').hidden=v!=='sea';$('#vCol').hidden=v!=='col';
-  const ct={col:'#tCol',sea:'#tSea',enc:'#tEnc',senc:'#tEnc'}[v];
-  ['#tCol','#tSea','#tEnc'].forEach(t=>{if(t===ct)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
+  const v=hs==='#encyclopedie'?'enc':hs==='#encyclo-scelle'?'senc':hs==='#scelle'?'sea':hs.startsWith('#classeurs')?'bin':'col';
+  $('#vEnc').hidden=v!=='enc';$('#vSenc').hidden=v!=='senc';$('#vSea').hidden=v!=='sea';$('#vCol').hidden=v!=='col';$('#vBin').hidden=v!=='bin';
+  const ct={col:'#tCol',sea:'#tSea',enc:'#tEnc',senc:'#tEnc',bin:'#tBin'}[v];
+  ['#tCol','#tSea','#tEnc','#tBin'].forEach(t=>{if(t===ct)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
   if(v!=='enc'&&addMode)endAdd();
   if(v!=='senc'&&addModeS)endSAdd();
   if(v==='enc'){
@@ -1002,6 +1044,7 @@ async function route(){
     if(!EI){try{await loadIndex();est('');home()}catch(e){est("L'encyclopédie n'a pas pu être chargée.")}}
     else encHook();
   }
+  if(v==='bin'){if(window.BIN)window.BIN.route();else window.addEventListener('bin-ready',()=>window.BIN.route(),{once:true})}
   if(v==='senc'){
     if(addModeS){const q=$('#sq');q.classList.add('hot');$('#vSenc').scrollIntoView({block:'start'});try{q.focus({preventScroll:true})}catch(e){}}
     if(!SP){sest('Chargement du scellé…');
@@ -1017,8 +1060,11 @@ $('#manual').addEventListener('click',()=>{endAdd();location.hash='collection';o
 $('#saddx').addEventListener('click',()=>{endSAdd();location.hash='scelle'});
 $('#smanual').addEventListener('click',()=>{endSAdd();location.hash='scelle';open('sealed',null)});
 window.addEventListener('hashchange',route);
+/* outils partagés avec le module Mes classeurs */
+window.APP={loadIndex,loadBloc,SETS,esc,eur,num,arr,fdate,offImg,cmLink,get EI(){return EI},get cards(){return cards}};
 route();
 }
 </script>
+<script type="module" src="classeurs.js"></script>
 </body>
 </html>
