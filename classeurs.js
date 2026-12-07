@@ -289,7 +289,7 @@ async function authAct(act, f) {
 
 /* ---------- Navigation ---------- */
 // État du compte, lu par les autres onglets (Vendre…)
-window.AUTH = { get enabled() { return !!CONFIG; }, get user() { return user; }, get fb() { return fb; }, get auth() { return auth; }, loginForm, errText };
+window.AUTH = { get enabled() { return !!CONFIG; }, get user() { return user; }, get fb() { return fb; }, get auth() { return auth; }, get db() { return db; }, loginForm, errText };
 window.BIN = {
   route() {
     const m = location.hash.match(/^#classeurs\/(.+)$/);

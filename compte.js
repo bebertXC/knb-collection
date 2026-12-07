@@ -1,5 +1,6 @@
 // Page « Mon compte » : identifiant, e-mail, mot de passe, abonnement (bientôt), déconnexion.
 // La connexion Firebase est gérée par classeurs.js (window.AUTH).
+import { card, rankOf, photo, setPhoto, syncPhoto, RANKS } from './profil.js';
 const A = () => window.APP;
 const AU = () => window.AUTH;
 const $ = s => document.querySelector(s);
@@ -18,9 +19,27 @@ function drawBtn() {
   const b = $('#tAcc'); if (!b) return;
   const u = AU() && AU().user;
   b.classList.toggle('in', !!u);
-  $('#accAv').innerHTML = u ? esc(initial(u)) : I('user');
+  const p = u && photo(u.uid);
+  $('#accAv').innerHTML = p ? '<img src="' + esc(p) + '" alt="">' : u ? esc(initial(u)) : I('user');
+  if (u) syncPhoto(u);
   $('#accL').textContent = u ? (u.displayName || 'Mon compte') : 'Se connecter';
   b.title = u ? 'Mon compte (' + u.email + ')' : 'Se connecter';
+}
+
+/* ---------- Carte de visite ---------- */
+function profile(u) {
+  const k = rankOf(u), s = A().summary, n = s ? s.nc : 0;
+  const nxt = k.next ? 'Prochain rang : <b>' + esc(k.next.nom) + '</b> dans ' + k.jours + ' jour' + (k.jours > 1 ? 's' : '') : 'Tu as atteint le rang le plus haut.';
+  return '<div class="panel acc-prof">' + card(u, n) +
+    '<div class="acc-pi"><span class="acc-rk rk-' + k.r.id + '">Rang ' + esc(k.r.nom) + '</span>' +
+    '<b class="acc-pn">' + esc(u.displayName || u.email) + '</b>' +
+    '<small>' + (u.displayName ? esc(u.email) + ' · ' : '') + esc(since(u)) + '</small>' +
+    '<p class="acc-nx">' + nxt + '</p>' +
+    '<ol class="acc-rl">' + RANKS.map((r, i) => '<li class="' + (i < k.lvl ? 'on' : '') + '"><span class="rk-' + r.id + '">' + esc(r.nom) + '</span><small>' + (r.mois ? r.mois === 12 ? '1 an' : r.mois + ' mois' : 'inscription') + '</small></li>').join('') + '</ol>' +
+    '<p class="mute acc-why">Ton rang monte tout seul avec l\'ancienneté de ton compte. Il change seulement le style de ta carte.</p>' +
+    '<div class="acts-h"><label class="btn">' + I('camera') + (photo(u.uid) ? 'Changer la photo' : 'Ajouter une photo') + '<input type="file" accept="image/*" id="accPhoto" hidden></label>' +
+    (photo(u.uid) ? '<button type="button" class="linkb" id="accPhotoDel">Retirer la photo</button>' : '') + '</div>' +
+    '<p class="acc-msg" id="accPhotoMsg"></p></div></div>';
 }
 
 /* ---------- Page ---------- */
@@ -41,9 +60,8 @@ function draw() {
     '<div class="acts-h"><button type="button" data-auth="out">' + I('logout') + 'Se déconnecter</button></div></div>' +
     '<div class="acc-grid">' +
 
-    // Identité
-    '<div class="panel acc-id"><span class="acct-av">' + esc(initial(u)) + '</span><div><b>' + esc(u.displayName || u.email) + '</b>' +
-    '<small>' + (u.displayName ? esc(u.email) + ' · ' : '') + esc(since(u)) + '</small></div></div>' +
+    // Carte de visite
+    profile(u) +
 
     // Identifiants
     '<div class="panel"><h3>' + I('user') + 'Identifiants</h3>' +
@@ -133,8 +151,24 @@ document.addEventListener('click', async e => {
   finally { b.disabled = false; }
 });
 
+/* ---------- Photo de profil ---------- */
+async function photoAct(file) {
+  const u = AU() && AU().auth && AU().auth.currentUser; if (!u) return;
+  if (file && !/^image\//.test(file.type)) { say($('#accPhotoMsg'), 'Choisis une image (photo JPG, PNG…).'); return; }
+  say($('#accPhotoMsg'), file ? 'Enregistrement de la photo…' : '', true);
+  try {
+    const online = await setPhoto(u, file);
+    draw();
+    say($('#accPhotoMsg'), (file ? 'Photo enregistrée' : 'Photo retirée') + (online ? '.' : ' sur cet appareil (elle sera visible seulement ici).'), true);
+  } catch (e) { say($('#accPhotoMsg'), 'Impossible de lire cette image. Essaie avec une autre photo.'); }
+}
+document.addEventListener('change', e => { if (e.target.id === 'accPhoto' && e.target.files[0]) photoAct(e.target.files[0]); });
+document.addEventListener('click', e => { if (e.target.closest('#accPhotoDel')) photoAct(null); });
+
 /* ---------- Navigation ---------- */
 window.addEventListener('auth-change', draw);
-window.ACC = { route: draw };
+window.addEventListener('profil-change', drawBtn);
+window.addEventListener('stats-change', () => { if (!$('#vAcc').hidden) draw(); });
+window.ACC = { route: draw, _test: { profile } };
 drawBtn();
 window.dispatchEvent(new Event('acc-ready'));
