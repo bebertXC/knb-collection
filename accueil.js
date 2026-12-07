@@ -48,14 +48,14 @@ function draw() {
 
     '<h2 class="section-t">Explorer</h2><div class="home-grid">' +
     tile('#collection', 'cards', 'Mes cartes', 'Tes cartes, leur cote du jour et ta plus-value.',
-      s ? '<b>' + esc(plural(s.nc, 'carte', 'cartes')) + '</b> · ' + esc(eur(s.vc)) : 'Commence ta collection', false, '#38bdf8') +
+      s ? '<b>' + esc(plural(s.nc, 'carte', 'cartes')) + '</b> · ' + esc(eur(s.vc)) : 'Commence ta collection', false, '#34d399') +
     tile('#scelle', 'box', 'Mon scellé', 'Displays, coffrets et boosters, avec leur cote.',
-      s ? '<b>' + esc(plural(s.ns, 'produit', 'produits')) + '</b> · ' + esc(eur(s.vs)) : 'Ajoute ton scellé', false, '#fb923c') +
+      s ? '<b>' + esc(plural(s.ns, 'produit', 'produits')) + '</b> · ' + esc(eur(s.vs)) : 'Ajoute ton scellé', false, '#34d399') +
     tile('#encyclopedie', 'book', 'Encyclopédie', 'Toutes les cartes et le scellé français, cotés chaque jour.', 'Plus de 20 000 cartes', false, '#34d399') +
     tile('#vendre', 'tag', 'Vendre', 'Scanne une carte : prix conseillé et annonce Vinted prête à copier.',
       nA == null ? 'Compte requis' : '<b>' + esc(plural(nA, 'annonce', 'annonces')) + '</b> en cours', true) +
     tile('#classeurs', 'folder', 'Mes classeurs', 'Tes master sets : progression et ce qu\'il te reste à payer.', u ? 'Ouvrir mes classeurs' : 'Compte requis', true) +
-    tile('#calendrier', 'cal', 'Calendrier des sorties', 'Les prochaines séries en France, en anglais et au Japon.', 'Annonces et fuites', false, '#f472b6') +
+    tile('#calendrier', 'cal', 'Calendrier des sorties', 'Les prochaines séries en France, en anglais et au Japon.', 'Annonces et fuites', false, '#34d399') +
     '</div>' +
 
     '<h2 class="section-t">' + I('cal') + 'Prochaines sorties</h2>' + calendar();
