@@ -132,8 +132,9 @@ const PASSES = [
   [['num0', 'net', '11', 1000], ['num0', 'local', '11', 1400, true], ['name', 'local', '6', 1400]]
 ];
 const sure = res => { const a = res[0], b = res[1]; return a && a[1] >= 14 && (!b || a[1] - b[1] >= 4); };
-// step(message, cartes trouvées jusqu'ici) est appelé après chaque essai
-async function readAndFind(blob, cropped, step) {
+// step(message, cartes trouvées jusqu'ici) est appelé après chaque essai ;
+// enough(résultats) permet d'arrêter plus tôt (ex. : la lecture confirme la reconnaissance par l'image)
+async function readAndFind(blob, cropped, step, enough) {
   const w = await getWorker();
   const bm = await createImageBitmap(blob);
   const Z = cropped ? Z_CROP : Z_FREE;
@@ -143,11 +144,11 @@ async function readAndFind(blob, cropped, step) {
       try { let cv = prep(await zone(bm, Z[k], W), mode); if (inv) cv = invert(cv); text += '\n' + await ocr(w, cv, psm); } catch (e) { }
     }
     res = await findScored(text);
-    if (sure(res) || i === PASSES.length - 1) break;
+    if (sure(res) || (enough && enough(res)) || i === PASSES.length - 1) break;
     step && await step('Lecture de la carte… essai ' + (i + 2) + '/' + PASSES.length, res.map(x => x[0]));
   }
   try { await w.setParameters({ tessedit_pageseg_mode: '3' }); } catch (e) { }
-  return { text, rows: res.map(x => x[0]) };
+  return { text, rows: res.map(x => x[0]), scored: res };
 }
 async function readCard(blob) { return (await readAndFind(blob, false)).text; }
 
@@ -368,22 +369,59 @@ async function candsFrom(rows) {
   }
   return out;
 }
+// lignes de recherche (comme loadSearch) à partir d'identifiants de cartes
+let byId = null;
+async function rowsOf(ids) {
+  if (!byId) byId = new Map((await A().loadSearch()).map(r => [r.i, r]));
+  return ids.map(id => byId.get(id)).filter(Boolean);
+}
+// Combine l'image (similarités) et la lecture du texte (scores). Le texte ne prend le dessus
+// que s'il est sûr (nom + numéro) ; sinon l'image décide et le texte ne fait que départager
+// (ex. « Évolution de : Dracaufeu-V » écrit sur un Dracaufeu VMAX).
+async function fuse(scored, img) {
+  const sc = new Map();
+  if (img && img.length) {
+    const top = img[0][1], rows = await rowsOf(img.map(x => x[0]));
+    const sim = new Map(img);
+    for (const r of rows) sc.set(r, Math.max(0, 100 * (sim.get(r.i) - (top - 0.1))));
+  }
+  const w = !img || !img.length || sure(scored || []) ? 1 : 0.5;
+  for (const [r, s] of scored || []) {
+    const k = [...sc.keys()].find(x => x.i === r.i) || r;
+    sc.set(k, (sc.get(k) || 0) + s * w);
+  }
+  return [...sc.entries()].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
+}
 async function startScan(file, cropped) {
   if (!file) return;
   const blob = await A().shrink(file, 1800) || file;
-  scan = { blob, url: URL.createObjectURL(blob), busy: 'Lecture de la carte… (la première fois, l\'outil de lecture se télécharge : quelques secondes)', fromText: true };
+  scan = { blob, url: URL.createObjectURL(blob), busy: 'Reconnaissance de la carte…', fromText: true };
   const my = scan; view = { mode: 'scan' }; draw();
+  const live = () => view.mode === 'scan' && scan === my;
+  let img = null;   // résultat de la reconnaissance par l'image : [[idCarte, similarité], …]
+  const show = async rows => { const c = await candsFrom(rows); if (live()) { scan.cands = c; scan.partial = true; draw(); } };
   const step = async (t, rows) => {
-    if (view.mode !== 'scan' || scan !== my) return;
+    if (!live()) return;
     scan.busy = t;
-    if (rows && rows.length) { const c = await candsFrom(rows); if (view.mode === 'scan' && scan === my) { scan.cands = c; scan.partial = true; draw(); } }
+    if (rows && rows.length && !img) await show(rows);          // propositions de la lecture, tant que l'image n'a rien donné
     else { const b = $('.ven-busy'); if (b) b.textContent = t; }
   };
   try {
     await A().loadIndex();
-    const { rows } = await readAndFind(blob, !!cropped, step);
-    if (view.mode !== 'scan' || scan !== my) return;
-    const c = await candsFrom(rows);
+    // 1. Reconnaissance par l'image (rapide) : premières propositions en quelques secondes
+    const imgP = (window.RECO ? window.RECO.match(blob, !!cropped, t => step(t)) : Promise.resolve(null))
+      .then(async r => {
+        if (!r || !r.length || !live()) return;
+        img = r;
+        const rows = await rowsOf(r.slice(0, 12).map(x => x[0]));
+        if (live() && !scan.done) { scan.busy = 'Vérification avec le texte de la carte…'; await show(rows); }
+      }).catch(() => null);
+    // 2. Lecture du texte (nom, numéro) : confirme ou corrige ; s'arrête dès qu'elle est d'accord avec l'image
+    const agree = res => img && res[0] && res[0][0].i === img[0][0] && res[0][1] >= 8;
+    const { scored } = await readAndFind(blob, !!cropped, step, agree);
+    await imgP;
+    if (!live()) return;
+    const c = await candsFrom(await fuse(scored, img));
     if (view.mode !== 'scan' || scan !== my) return;
     scan.cands = c;
   } catch (e) { if (scan === my) scan.cands = []; }
@@ -571,6 +609,6 @@ wire();
 window.addEventListener('auth-change', () => { const v = $('#vVen'); if (v && !v.hidden) draw(); });
 window.VEN = {
   route() { if (view.mode === 'scan' && !scan) view = { mode: 'list' }; draw(); },
-  _test: { readCard, readAndFind, findCards, numbersIn, prep, zone }
+  _test: { readCard, readAndFind, findCards, numbersIn, prep, zone, fuse, rowsOf, startScan }
 };
 window.dispatchEvent(new Event('ven-ready'));
