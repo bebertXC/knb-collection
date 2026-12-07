@@ -96,6 +96,18 @@ button:disabled{opacity:.5;cursor:default}
 .tabs a[aria-current=page] .ico{color:var(--ac2)}
 .tabs .ts{display:none}
 .tabs a .ico{width:18px;height:18px;flex:none}
+/* Onglets VIP (abonnement) : à droite, contour et texte holographiques */
+:root{--holo:linear-gradient(110deg,#ff7ac6,#ffcf6e 20%,#7dffc4 40%,#6ecbff 60%,#b78cff 80%,#ff7ac6)}
+@keyframes holo{from{background-position:0 0,0% 50%}to{background-position:0 0,100% 50%}}
+@keyframes holot{from{background-position:0% 50%}to{background-position:100% 50%}}
+#tVen{margin-left:auto}#tCal{margin-right:14px}.tabs a.vip+a.vip{margin-left:6px}
+.tabs a.vip{border:1px solid transparent;padding-top:7px;padding-bottom:7px;background:linear-gradient(var(--s1),var(--s1)) padding-box,var(--holo) border-box;background-size:100% 100%,300% 100%;animation:holo 6s ease-in-out infinite alternate;color:#f3c9ff}
+.tabs a.vip:hover,.tabs a.vip[aria-current=page]{background:linear-gradient(var(--s3),var(--s3)) padding-box,var(--holo) border-box;background-size:100% 100%,300% 100%;box-shadow:0 0 16px rgba(183,140,255,.28)}
+.tabs a.vip .tl,.tabs a.vip .ts,.badge.vip,.vip-p{background-image:var(--holo);background-size:300% 100%;animation:holot 6s ease-in-out infinite alternate}
+.tabs a.vip .tl,.tabs a.vip .ts{-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:650}
+.tabs a.vip[aria-current=page] .ico{color:#f3c9ff}
+.vip-p{font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:999px;color:#16121f;line-height:1.2}
+.badge.vip{border-color:transparent;color:#16121f;font-weight:800}
 
 /* ---------- Résumé de la collection ---------- */
 .summary{padding:28px 0 4px}
@@ -421,8 +433,9 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 .sor-foot{margin-top:24px;font-size:13px}
 
 /* ---------- Téléphone ---------- */
-/* Barre du haut : libellés longs seulement s'il y a la place (mesuré : ~1380 px) */
-@media(max-width:1399px){
+/* Barre du haut : libellés longs seulement s'il y a la place (mesuré : ~1400 px) */
+@media(max-width:1199px){.vip-p{display:none}}
+@media(max-width:1479px){
   .tabs a{padding:8px 11px}
   .tabs .tl{display:none}.tabs .ts{display:inline}
   .acct-l{display:none}.acct-btn{padding:4px}
@@ -453,6 +466,9 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
   .tabs a[aria-current=page]{background:transparent;box-shadow:none;color:var(--ac2)}
   .tabs a .ico{width:22px;height:22px}
   .tabs .lock{display:none}
+  .tabs a.vip,.tabs a.vip:hover,.tabs a.vip[aria-current=page]{border:0;padding:6px 2px;background:transparent;box-shadow:none;animation:none;margin:0}
+  .vip-p{display:none}
+  .tabs #tVen,.tabs #tBin{margin:0}
   .summary{padding-top:20px}
   .summary h1{font-size:22px}
   .stats{gap:8px;margin-top:14px}
@@ -523,9 +539,9 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
       <a href="#collection" id="tCol"><svg class="ico"><use href="#i-cards"/></svg><span class="tl">Mes cartes</span><span class="ts">Cartes</span></a>
       <a href="#scelle" id="tSea"><svg class="ico"><use href="#i-box"/></svg><span class="tl">Mon scellé</span><span class="ts">Scellé</span></a>
       <a href="#encyclopedie" id="tEnc"><svg class="ico"><use href="#i-book"/></svg><span class="tl">Encyclopédie</span><span class="ts">Encyclo</span></a>
-      <a href="#vendre" id="tVen"><svg class="ico"><use href="#i-tag"/></svg><span class="tl">Vendre</span><span class="ts">Vendre</span></a>
-      <a href="#classeurs" id="tBin"><svg class="ico"><use href="#i-folder"/></svg><span class="tl">Mes classeurs</span><span class="ts">Classeurs</span></a>
       <a href="#calendrier" id="tCal" class="desk"><svg class="ico"><use href="#i-cal"/></svg><span class="tl">Calendrier</span><span class="ts">Calendrier</span></a>
+      <a href="#vendre" id="tVen" class="vip" title="Réservé aux membres VIP"><svg class="ico"><use href="#i-tag"/></svg><span class="tl">Vendre</span><span class="ts">Vendre</span><b class="vip-p">VIP</b></a>
+      <a href="#classeurs" id="tBin" class="vip" title="Réservé aux membres VIP"><svg class="ico"><use href="#i-folder"/></svg><span class="tl">Mes classeurs</span><span class="ts">Classeurs</span><b class="vip-p">VIP</b></a>
     </nav>
     <a href="#compte" id="tAcc" class="acct-btn" aria-label="Mon compte"><span class="acct-av" id="accAv"><svg class="ico"><use href="#i-user"/></svg></span><span class="acct-l" id="accL">Se connecter</span></a>
   </div>

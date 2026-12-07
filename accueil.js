@@ -17,7 +17,7 @@ function annonces() {
 
 function tile(href, ic, title, text, foot, lock) {
   return '<a class="home-tile" href="' + href + '"><span class="home-ic">' + I(ic) + '</span>' +
-    '<h3>' + esc(title) + (lock ? '<span class="badge">Compte</span>' : '') + '</h3><p>' + esc(text) + '</p>' +
+    '<h3>' + esc(title) + (lock ? '<span class="badge vip">VIP</span>' : '') + '</h3><p>' + esc(text) + '</p>' +
     '<small><span>' + foot + '</span>' + I('arrow') + '</small></a>';
 }
 
@@ -52,8 +52,8 @@ function draw() {
       s ? '<b>' + esc(plural(s.ns, 'produit', 'produits')) + '</b> · ' + esc(eur(s.vs)) : 'Ajoute ton scellé') +
     tile('#encyclopedie', 'book', 'Encyclopédie', 'Toutes les cartes et le scellé français, cotés chaque jour.', 'Plus de 20 000 cartes') +
     tile('#vendre', 'tag', 'Vendre', 'Scanne une carte : prix conseillé et annonce Vinted prête à copier.',
-      nA == null ? 'Compte requis' : '<b>' + esc(plural(nA, 'annonce', 'annonces')) + '</b> en cours', !u) +
-    tile('#classeurs', 'folder', 'Mes classeurs', 'Tes master sets : progression et ce qu\'il te reste à payer.', u ? 'Ouvrir mes classeurs' : 'Compte requis', !u) +
+      nA == null ? 'Compte requis' : '<b>' + esc(plural(nA, 'annonce', 'annonces')) + '</b> en cours', true) +
+    tile('#classeurs', 'folder', 'Mes classeurs', 'Tes master sets : progression et ce qu\'il te reste à payer.', u ? 'Ouvrir mes classeurs' : 'Compte requis', true) +
     tile('#calendrier', 'cal', 'Calendrier des sorties', 'Les prochaines séries en France, en anglais et au Japon.', 'Annonces et fuites') +
     '</div>' +
 
