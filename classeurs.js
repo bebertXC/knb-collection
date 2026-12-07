@@ -30,6 +30,7 @@ async function boot() {
     fb = { ...au, ...fs };
     const a = app.initializeApp(CONFIG);
     auth = au.getAuth(a);
+    auth.languageCode = 'fr';   // e-mails Firebase (vérification, mot de passe) en français
     db = fs.getFirestore(a);
     au.onAuthStateChanged(auth, u => {
       user = u || null;
