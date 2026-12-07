@@ -151,6 +151,31 @@ foreach ($bid in $blocData.Keys) {
 }
 "Cartes cotees: $priced"
 
+# ---------- 2b. Noms exacts Cardmarket (liens de recherche fiables) ----------
+# Les adresses de pages Cardmarket ne peuvent pas être devinées sans erreur : on garde
+# le nom exact du produit et son extension, et l'app ouvre une recherche Cardmarket ciblée.
+$catText = Get-Text 'https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_6.json'
+$cat = @{}
+$crx = [regex]'\{"idProduct":(\d+),"name":"((?:[^"\\]|\\.)*)","idCategory":\d+,"categoryName":"[^"]*","idExpansion":(\d+)'
+foreach ($m in $crx.Matches($catText)) { $cat[[int64]$m.Groups[1].Value] = $m }
+"Catalogue Cardmarket: $($cat.Count) cartes"
+if ($cat.Count -lt 10000) { throw "Catalogue Cardmarket incomplet ($($cat.Count)) : mise a jour annulee." }
+$named = 0
+foreach ($bid in $blocData.Keys) {
+  foreach ($s in $blocData[$bid]) {
+    foreach ($c in @($s.cards)) {
+      Set-Prop $c 'u' $null
+      if (-not $c.cm) { continue }
+      $m = $cat[[int64]$c.cm]; if (-not $m) { continue }
+      $nm = ('"' + $m.Groups[2].Value + '"' | ConvertFrom-Json)
+      $nm = ($nm -replace '\s*\[[^\]]*\]\s*$', '').Trim()
+      Set-Prop $c 'q' $nm; Set-Prop $c 'x' ([int]$m.Groups[3].Value)
+      $named++
+    }
+  }
+}
+"Cartes avec nom Cardmarket: $named"
+
 # ---------- Écriture des séries, de l'index et de la recherche ----------
 $search = New-Object Text.StringBuilder; [void]$search.Append('['); $first = $true
 $newBlocs = @()

@@ -742,7 +742,7 @@ async function loadLocal(){
 (async()=>{
   try{await loadLocal();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
   catch(e){canWrite=false;$('#add').hidden=$('#padd').hidden=true;$('#sub').textContent="Ton navigateur bloque l'enregistrement local (navigation privée ?). Ouvre l'app dans une fenêtre normale.";return}
-  refreshPrices().catch(()=>{});
+  refreshPrices().catch(()=>{}).then(fixLinks).catch(()=>{});
 })();
 
 /* ---------- Cotes mises à jour automatiquement (données du jour) ---------- */
@@ -762,6 +762,25 @@ async function refreshPrices(){
     await ucol.doc(c.id).update(p);n++;
   }
   if(n)st('Cotes mises à jour au '+fdate(EI.updated)+' ('+n+(n>1?' objets':' objet')+').');
+}
+
+/* Anciens liens Cardmarket devinés (souvent en erreur) -> recherche ciblée */
+async function fixLinks(){
+  const bad=c=>/cardmarket\.com\/fr\/Pokemon\/Products\/(?!Search)[^?]+\?language=2$/.test(String(c.link||''));
+  const todo=[...ITEMS.values()].filter(bad);if(!todo.length)return;
+  await loadIndex();
+  const rows=todo.some(c=>c.kind!=='sealed'&&c.tcg)?new Map((await loadSearch()).map(r=>[r.i,r])):new Map();
+  const sp=todo.some(c=>c.kind==='sealed'&&c.cmId)?new Map((await loadSealed()).map(p=>[Number(p.i),p])):new Map();
+  for(const c of todo){
+    let l='';
+    try{
+      if(c.kind==='sealed'){const p=sp.get(Number(c.cmId));if(p)l=spLink(p)}
+      else{const r=rows.get(c.tcg),m=r&&SETS.get(r.s);
+        if(m){const set=(await loadBloc(m.b.id)).find(x=>x.id===r.s),card=set&&set.cards.find(x=>x.i===c.tcg);if(card)l=cmLink(card)}}
+    }catch(e){}
+    if(!l)l=cmUrl(c.name);
+    if(l!==c.link)await ucol.doc(c.id).update({link:l});
+  }
 }
 
 /* ---------- Sauvegarde / restauration ---------- */
@@ -794,7 +813,7 @@ const arr=v=>Array.isArray(v)?v.filter(x=>x!=null&&x!==''):(v?[v]:[]);
 const orb=t=>'<span class="en" title="'+esc(t)+'" style="background:'+(TC[t]||'#888')+'">'+esc(String(t||'?').charAt(0))+'</span>';
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const cmUrl=n=>'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString='+encodeURIComponent(String(n||'').replace(/[‐-―−]/g,'-').replace(/\s+/g,' ').trim());
-const cmLink=c=>c.u&&/^[A-Za-z0-9\-\/]+$/.test(c.u)?'https://www.cardmarket.com/fr/Pokemon/Products/Singles/'+c.u+'?language=2':cmUrl(c.n);
+const cmLink=c=>c.q?cmUrl(c.q)+(c.x?'&idExpansion='+encodeURIComponent(c.x):''):cmUrl(c.n);
 const est=t=>{$('#est').textContent=t||''};
 let EI=null,SR=null,srLoading=null,cur=null,cardCur=null,ev={mode:'home'},fR='',fT='',fO='',sTimer=0,addMode=false;
 function startAdd(){
@@ -892,7 +911,7 @@ async function showCard(id,sid){
   arr(c.a).forEach(a=>{h+='<div class="atk"><h4>'+arr(a[0]).map(orb).join('')+' '+esc(a[1])+(a[2]?'<em>'+esc(a[2])+'</em>':'')+'</h4>'+(a[3]?'<p>'+esc(a[3])+'</p>':'')+'</div>'});
   if(c.ef)h+='<div class="atk"><h4>Effet</h4><p>'+esc(c.ef)+'</p></div>';
   $('#cbody').innerHTML=h;
-  $('#clinks').innerHTML='<a class="btn cmb" href="'+esc(cmLink(c))+'" target="_blank" rel="noopener">'+(c.u?'Offres en français sur Cardmarket':'Chercher sur Cardmarket')+'</a>';
+  $('#clinks').innerHTML='<a class="btn cmb" href="'+esc(cmLink(c))+'" target="_blank" rel="noopener">'+'Voir sur Cardmarket'+'</a>';
   $('#cadd').hidden=!canWrite||!db;
   $('#cdlg').showModal();
 }
@@ -922,7 +941,7 @@ encHook=()=>{if(!EI||$('#vEnc').hidden)return;if(ev.mode==='set'&&cur)drawSet();
 /* ---------- Encyclopédie scellé ---------- */
 const ALIAS={"Coffret Dresseur d'Élite":'etb cde','Display':'booster box','Pokébox':'tin','Blister':'tripack duopack','Deck':'theme','Kit du dresseur':'trainer kit','Coffret':'box collection'};
 const tOrd=t=>{const i=TYPES.indexOf(t);return i<0?99:i};
-const spLink=p=>p.u&&/^[A-Za-z0-9\-\/]+$/.test(p.u)?'https://www.cardmarket.com/fr/Pokemon/Products/'+p.u+'?language=2':cmUrl(p.en);
+const spLink=p=>cmUrl(p.en);
 const spP=p=>p.p||p.p30||p.pl||0;
 const sest=t=>{$('#sest').textContent=t||''};
 let SP=null,spLoading=null,SBY=new Map(),sev={mode:'home'},sCur=null,sfT='',sfO='',ssTimer=0,addModeS=false,spCur=null,dlgKind='card';
