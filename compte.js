@@ -1,6 +1,6 @@
 // Page « Mon compte » : identifiant, e-mail, mot de passe, abonnement (bientôt), déconnexion.
 // La connexion Firebase est gérée par classeurs.js (window.AUTH).
-import { card, rankOf, photo, setPhoto, syncPhoto, RANKS } from './profil.js';
+import { card, rankOf, photo, setPhoto, syncPhoto, RANKS, XP, xpFor } from './profil.js';
 const A = () => window.APP;
 const AU = () => window.AUTH;
 const $ = s => document.querySelector(s);
@@ -28,19 +28,28 @@ function drawBtn() {
 
 /* ---------- Carte de visite ---------- */
 function profile(u) {
-  const k = rankOf(u), s = A().summary, n = s ? s.nc : 0;
-  const nxt = k.next ? 'Prochain rang : <b>' + esc(k.next.nom) + '</b> dans ' + k.jours + ' jour' + (k.jours > 1 ? 's' : '') : 'Tu as atteint le rang le plus haut.';
+  const k = rankOf(u), s = A().summary, n = s ? s.nc : 0, f = x => x.toLocaleString('fr-FR');
+  const nxt = k.next ? 'Prochain rang : <b>' + esc(k.next.nom) + '</b> au niveau ' + k.next.niv + ' (encore ' + f(xpFor(k.next.niv) - k.xp.total) + ' XP)' : 'Tu as atteint le rang le plus haut. Continue pour monter en niveau !';
   return '<div class="panel acc-prof">' + card(u, n) +
-    '<div class="acc-pi"><span class="acc-rk rk-' + k.r.id + '">Rang ' + esc(k.r.nom) + '</span>' +
+    '<div class="acc-pi"><span class="acc-rk rk-' + k.r.id + '">Rang ' + esc(k.r.nom) + ' · Niveau ' + k.niv + '</span>' +
     '<b class="acc-pn">' + esc(u.displayName || u.email) + '</b>' +
     '<small>' + (u.displayName ? esc(u.email) + ' · ' : '') + esc(since(u)) + '</small>' +
+    '<div class="acc-xp"><div class="acc-xph"><span>Niveau ' + k.niv + '</span><span>' + f(k.xp.total - k.a) + ' / ' + f(k.b - k.a) + ' XP</span><span>Niveau ' + (k.niv + 1) + '</span></div>' +
+    '<span class="acc-xpb"><i style="width:' + Math.round(k.pct) + '%"></i></span>' +
+    '<small>' + f(k.xp.total) + ' XP au total : ' + f(k.xp.anc) + ' d\'ancienneté + ' + f(k.xp.vendre) + ' avec Vendre</small></div>' +
     '<p class="acc-nx">' + nxt + '</p>' +
-    '<ol class="acc-rl">' + RANKS.map((r, i) => '<li class="' + (i < k.lvl ? 'on' : '') + '"><span class="rk-' + r.id + '">' + esc(r.nom) + '</span><small>' + (r.mois ? r.mois === 12 ? '1 an' : r.mois + ' mois' : 'inscription') + '</small></li>').join('') + '</ol>' +
-    '<p class="mute acc-why">Ton rang monte tout seul avec l\'ancienneté de ton compte. Il change seulement le style de ta carte.</p>' +
+    '<ol class="acc-rl">' + RANKS.map((r, i) => '<li class="' + (i < k.lvl ? 'on' : '') + '"><span class="rk-' + r.id + '">' + esc(r.nom) + '</span><small>niveau ' + r.niv + '</small></li>').join('') + '</ol>' +
+    '<details class="acc-how"><summary>Comment gagner de l\'XP</summary><ul>' +
+    '<li><b>+' + XP.jour + ' XP</b> par jour depuis ton inscription</li>' +
+    '<li><b>+' + XP.annonce + ' XP</b> par annonce créée avec Vendre</li>' +
+    '<li><b>+' + XP.publiee + ' XP</b> quand tu la passes en « Publiée sur Vinted »</li>' +
+    '<li><b>+' + XP.vendue + ' XP</b> quand tu la passes en « Vendue »</li>' +
+    '</ul><p class="mute">Avec Vendre, tu peux gagner jusqu\'à ' + XP.maxJour + ' XP par jour. Le rang change seulement le style de ta carte.</p></details>' +
     '<div class="acts-h"><label class="btn">' + I('camera') + (photo(u.uid) ? 'Changer la photo' : 'Ajouter une photo') + '<input type="file" accept="image/*" id="accPhoto" hidden></label>' +
     (photo(u.uid) ? '<button type="button" class="linkb" id="accPhotoDel">Retirer la photo</button>' : '') + '</div>' +
     '<p class="acc-msg" id="accPhotoMsg"></p></div></div>';
 }
+
 
 /* ---------- Page ---------- */
 function draw() {
@@ -167,7 +176,7 @@ document.addEventListener('click', e => { if (e.target.closest('#accPhotoDel')) 
 
 /* ---------- Navigation ---------- */
 window.addEventListener('auth-change', draw);
-window.addEventListener('profil-change', drawBtn);
+window.addEventListener('profil-change', () => { if ($('#vAcc').hidden) drawBtn(); else draw(); });
 window.addEventListener('stats-change', () => { if (!$('#vAcc').hidden) draw(); });
 window.ACC = { route: draw, _test: { profile } };
 drawBtn();

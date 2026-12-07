@@ -1,6 +1,8 @@
 // Onglet « Vendre » : photo de la carte -> reconnaissance -> annonce prête à copier dans Vinted.
 // Rien n'est envoyé à Vinted : l'app prépare le titre, la description, le prix et la photo.
 // La lecture de la carte se fait sur le téléphone (Tesseract.js), sans serveur.
+// Chaque action rapporte de l'XP pour le niveau du compte (profil.js), une seule fois par annonce.
+import { award, XP } from './profil.js';
 
 const A = () => window.APP;
 const $ = s => document.querySelector(s);
@@ -37,6 +39,25 @@ function useUser(uid) {
     if (old != null) { if (localStorage.getItem(key(k)) == null) localStorage.setItem(key(k), old); localStorage.removeItem(k); }
   }
   drafts = load();
+  catchUp();
+}
+// XP : une fois par annonce et par étape (créée, publiée, vendue)
+const me = () => window.AUTH && window.AUTH.user;
+function gain(d, step) {
+  d.xp = d.xp || {}; if (d.xp[step]) return 0;
+  d.xp[step] = 1;
+  return { c: XP.annonce, p: XP.publiee, v: XP.vendue }[step];
+}
+// Annonces faites avant le système d'XP : rattrapage une seule fois, sans plafond
+function catchUp() {
+  let n = 0;
+  for (const d of drafts) {
+    if (d.xp) continue;
+    n += gain(d, 'c');
+    if (d.statut === 'pub' || d.statut === 'vendu') n += gain(d, 'p');
+    if (d.statut === 'vendu') n += gain(d, 'v');
+  }
+  if (n) { save(); award(me(), n, false); }
 }
 function save() { if (who) localStorage.setItem(key(LS), JSON.stringify(drafts)); }
 const ship = () => localStorage.getItem(key(LS_SHIP)) ?? SHIP0;
@@ -499,6 +520,7 @@ async function pick(i) {
     etat: 'nm', note: '', photo
   };
   d.prix = suggest(d);
+  award(me(), gain(d, 'c'));
   drafts.push(d); save();
   if (scan.url) URL.revokeObjectURL(scan.url);
   scan = null; view = { mode: 'edit', id: d.id }; draw(); window.scrollTo(0, 0);
@@ -563,7 +585,12 @@ function wire() {
     }
     if (id === 'vetat') { const d = drafts.find(x => x.id === view.id); const was = suggest(d); upd({ etat: e.target.value }); if (!d.prix || num(d.prix) === was) upd({ prix: suggest(d) }); draw(); return; }
     if (id === 'vvar') { upd({ variante: e.target.value }); draw(); return; }
-    if (id === 'vstat') { upd({ statut: e.target.value }); return; }
+    if (id === 'vstat') {
+      const v = e.target.value, d = drafts.find(x => x.id === view.id);
+      upd({ statut: v });
+      if (d && (v === 'pub' || v === 'vendu')) { const n = gain(d, 'p') + (v === 'vendu' ? gain(d, 'v') : 0); save(); award(me(), n); }
+      return;
+    }
     if (id === 'vnote') { upd({ note: e.target.value.trim() }); draw(); return; }
     if (id === 'vprix') { const v = num(String(e.target.value).replace(',', '.')); upd({ prix: v > 0 ? Math.round(v * 100) / 100 : 0 }); draw(); return; }
   });
