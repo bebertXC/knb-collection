@@ -1,0 +1,69 @@
+{
+ "updated": "2026-12-07",
+ "items": [
+  {
+   "id": "saint-valentin-2027",
+   "nom_fr": "Coffret Saint-Valentin 2027",
+   "nom_en": "Valentine's Box 2027",
+   "nom_jp": "",
+   "code": "",
+   "type": "coffret",
+   "resume": "Coffret spécial Saint-Valentin listé par des boutiques ; pas encore annoncé par Pokémon France, et les dates relevées varient (15 ou 27 janvier).",
+   "fr": { "date": "2027-01", "statut": "fuite" },
+   "en": { "date": "2027-01", "statut": "fuite" },
+   "jp": { "date": "", "statut": "estimé" },
+   "sources": [
+    { "titre": "Cardzia – calendrier déc. 2026 à mars 2027", "url": "https://blog.cardzia.fr/calendrier-sorties-pokemon/" }
+   ]
+  },
+  {
+   "id": "poings-fluides",
+   "nom_fr": "Méga-Évolution – Poings Fluides",
+   "nom_en": "Mega Evolution—Flowing Fists",
+   "nom_jp": "Aura Seeker",
+   "code": "ME07",
+   "type": "extension",
+   "resume": "Plus de 110 cartes menées par Méga-Lucario Z-ex : 5 Méga-Évolution ex, 11 illustrations rares et 6 illustrations spéciales rares. Avant-premières du 23 au 31 janvier ; désormais les extensions sortent le samedi.",
+   "fr": { "date": "2027-02-06", "statut": "officiel" },
+   "en": { "date": "2027-02-06", "statut": "officiel" },
+   "jp": { "date": "2026-11-27", "statut": "officiel" },
+   "sources": [
+    { "titre": "Pokémon.com – annonce officielle", "url": "https://www.pokemon.com/fr/actualites/lextension-mega-evolution-poings-fluides-du-jcc-pokemon-arrive-le-6-fevrier-2027" },
+    { "titre": "Pokékalos", "url": "https://www.pokekalos.fr/news/actualites-l-extension-jcc-mega-evolution-poings-fluides-arrive-le-6-fevrier-2027-2908.html" },
+    { "titre": "PokeBeach", "url": "https://www.pokebeach.com/2026/11/flowing-fists-tcg-set-officially-revealed-for-february-full-product-lineup-revealed" }
+   ]
+  },
+  {
+   "id": "mega-x-mega-parade",
+   "nom_fr": "",
+   "nom_en": "",
+   "nom_jp": "MEGA x MEGA Parade",
+   "code": "",
+   "type": "set spécial",
+   "resume": "Set « High Class » japonais : boosters de 10 cartes avec une carte rare garantie, mené par Méga-Raichu X et Méga-Raichu Y. Une version occidentale en set spécial est attendue ensuite.",
+   "fr": { "date": "2027-03", "statut": "estimé" },
+   "en": { "date": "2027-03", "statut": "estimé" },
+   "jp": { "date": "2027-02-19", "statut": "fuite" },
+   "sources": [
+    { "titre": "PokeBeach", "url": "https://www.pokebeach.com/2026/08/mega-x-mega-parade-high-class-pokemon-tcg-set-to-release-in-february" },
+    { "titre": "Wargamer", "url": "https://www.wargamer.com/pokemon-trading-card-game/mega-x-mega-parade-raichu" }
+   ]
+  },
+  {
+   "id": "sets-ex-star-2027",
+   "nom_fr": "",
+   "nom_en": "",
+   "nom_jp": "Magma Heartbeat / Lightning Impact / Aurora Ripples",
+   "code": "",
+   "type": "extension",
+   "resume": "Trois sets japonais « ex★ » annoncés pour le même jour. La date n'est pas confirmée par toutes les sources.",
+   "fr": { "date": "", "statut": "estimé" },
+   "en": { "date": "", "statut": "estimé" },
+   "jp": { "date": "2027-05-21", "statut": "fuite" },
+   "sources": [
+    { "titre": "ScreenRant", "url": "https://screenrant.com/pokemon-tcg-new-sets-releasing-may-2027/" },
+    { "titre": "Bill's Archive – calendrier", "url": "https://billsarchive.com/calendar.html" }
+   ]
+  }
+ ]
+}

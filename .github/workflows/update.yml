@@ -21,6 +21,14 @@ jobs:
       - name: Telecharger les nouvelles cotes et series
         shell: pwsh
         run: ./tools/update.ps1
+      - name: Calendrier des sorties (si la cle Claude est configuree)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        continue-on-error: true
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "Pas de cle ANTHROPIC_API_KEY : calendrier non mis a jour."; exit 0; fi
+          npm install --no-save --no-package-lock --silent @anthropic-ai/sdk zod
+          node tools/sorties.mjs
       - name: Publier si quelque chose a change
         run: |
           git config user.name "github-actions[bot]"
