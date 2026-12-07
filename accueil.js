@@ -15,8 +15,9 @@ function annonces() {
   try { return (JSON.parse(localStorage.getItem('ventes-v1:' + u.uid)) || []).filter(d => d.statut !== 'vendu').length; } catch (e) { return 0; }
 }
 
-function tile(href, ic, title, text, foot, lock) {
-  return '<a class="home-tile" href="' + href + '"><span class="home-ic">' + I(ic) + '</span>' +
+// lock = section VIP (style holographique) ; sinon col = couleur de la vignette
+function tile(href, ic, title, text, foot, lock, col) {
+  return '<a class="home-tile' + (lock ? ' vip' : '') + '" href="' + href + '"' + (!lock && col ? ' style="--c:' + col + '"' : '') + '><span class="home-ic">' + I(ic) + '</span>' +
     '<h3>' + esc(title) + (lock ? '<span class="badge vip">VIP</span>' : '') + '</h3><p>' + esc(text) + '</p>' +
     '<small><span>' + foot + '</span>' + I('arrow') + '</small></a>';
 }
@@ -47,14 +48,14 @@ function draw() {
 
     '<h2 class="section-t">Explorer</h2><div class="home-grid">' +
     tile('#collection', 'cards', 'Mes cartes', 'Tes cartes, leur cote du jour et ta plus-value.',
-      s ? '<b>' + esc(plural(s.nc, 'carte', 'cartes')) + '</b> · ' + esc(eur(s.vc)) : 'Commence ta collection') +
+      s ? '<b>' + esc(plural(s.nc, 'carte', 'cartes')) + '</b> · ' + esc(eur(s.vc)) : 'Commence ta collection', false, '#38bdf8') +
     tile('#scelle', 'box', 'Mon scellé', 'Displays, coffrets et boosters, avec leur cote.',
-      s ? '<b>' + esc(plural(s.ns, 'produit', 'produits')) + '</b> · ' + esc(eur(s.vs)) : 'Ajoute ton scellé') +
-    tile('#encyclopedie', 'book', 'Encyclopédie', 'Toutes les cartes et le scellé français, cotés chaque jour.', 'Plus de 20 000 cartes') +
+      s ? '<b>' + esc(plural(s.ns, 'produit', 'produits')) + '</b> · ' + esc(eur(s.vs)) : 'Ajoute ton scellé', false, '#fb923c') +
+    tile('#encyclopedie', 'book', 'Encyclopédie', 'Toutes les cartes et le scellé français, cotés chaque jour.', 'Plus de 20 000 cartes', false, '#34d399') +
     tile('#vendre', 'tag', 'Vendre', 'Scanne une carte : prix conseillé et annonce Vinted prête à copier.',
       nA == null ? 'Compte requis' : '<b>' + esc(plural(nA, 'annonce', 'annonces')) + '</b> en cours', true) +
     tile('#classeurs', 'folder', 'Mes classeurs', 'Tes master sets : progression et ce qu\'il te reste à payer.', u ? 'Ouvrir mes classeurs' : 'Compte requis', true) +
-    tile('#calendrier', 'cal', 'Calendrier des sorties', 'Les prochaines séries en France, en anglais et au Japon.', 'Annonces et fuites') +
+    tile('#calendrier', 'cal', 'Calendrier des sorties', 'Les prochaines séries en France, en anglais et au Japon.', 'Annonces et fuites', false, '#f472b6') +
     '</div>' +
 
     '<h2 class="section-t">' + I('cal') + 'Prochaines sorties</h2>' + calendar();
