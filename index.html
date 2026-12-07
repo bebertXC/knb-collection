@@ -766,15 +766,16 @@ async function refreshPrices(){
 
 /* Anciens liens Cardmarket devinés (souvent en erreur) -> recherche ciblée */
 async function fixLinks(){
-  const bad=c=>/cardmarket\.com\/fr\/Pokemon\/Products\/(?!Search)[^?]+\?language=2$/.test(String(c.link||''));
+  // liens créés automatiquement par les anciennes versions : adresse devinée, ou recherche
+  const bad=c=>{const l=String(c.link||'');return /cardmarket\.com\/fr\/Pokemon\/Products\/(?!Search)[^?]+\?language=2$/.test(l)||
+    ((c.tcg||c.cmId)&&/^https:\/\/www\.cardmarket\.com\/fr\/Pokemon\/Products\/Search\?searchString=[^&]*(&idExpansion=\d+)?$/.test(l))};
   const todo=[...ITEMS.values()].filter(bad);if(!todo.length)return;
   await loadIndex();
   const rows=todo.some(c=>c.kind!=='sealed'&&c.tcg)?new Map((await loadSearch()).map(r=>[r.i,r])):new Map();
-  const sp=todo.some(c=>c.kind==='sealed'&&c.cmId)?new Map((await loadSealed()).map(p=>[Number(p.i),p])):new Map();
   for(const c of todo){
     let l='';
     try{
-      if(c.kind==='sealed'){const p=sp.get(Number(c.cmId));if(p)l=spLink(p)}
+      if(c.kind==='sealed'){if(c.cmId)l=cmId(c.cmId)}
       else{const r=rows.get(c.tcg),m=r&&SETS.get(r.s);
         if(m){const set=(await loadBloc(m.b.id)).find(x=>x.id===r.s),card=set&&set.cards.find(x=>x.i===c.tcg);if(card)l=cmLink(card)}}
     }catch(e){}
@@ -813,7 +814,8 @@ const arr=v=>Array.isArray(v)?v.filter(x=>x!=null&&x!==''):(v?[v]:[]);
 const orb=t=>'<span class="en" title="'+esc(t)+'" style="background:'+(TC[t]||'#888')+'">'+esc(String(t||'?').charAt(0))+'</span>';
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const cmUrl=n=>'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString='+encodeURIComponent(String(n||'').replace(/[‐-―−]/g,'-').replace(/\s+/g,' ').trim());
-const cmLink=c=>c.q?cmUrl(c.q)+(c.x?'&idExpansion='+encodeURIComponent(c.x):''):cmUrl(c.n);
+const cmId=id=>'https://www.cardmarket.com/fr/Pokemon/Products?idProduct='+encodeURIComponent(id);
+const cmLink=c=>c.cm?cmId(c.cm):cmUrl(c.q||c.n);
 const est=t=>{$('#est').textContent=t||''};
 let EI=null,SR=null,srLoading=null,cur=null,cardCur=null,ev={mode:'home'},fR='',fT='',fO='',sTimer=0,addMode=false;
 function startAdd(){
@@ -941,7 +943,7 @@ encHook=()=>{if(!EI||$('#vEnc').hidden)return;if(ev.mode==='set'&&cur)drawSet();
 /* ---------- Encyclopédie scellé ---------- */
 const ALIAS={"Coffret Dresseur d'Élite":'etb cde','Display':'booster box','Pokébox':'tin','Blister':'tripack duopack','Deck':'theme','Kit du dresseur':'trainer kit','Coffret':'box collection'};
 const tOrd=t=>{const i=TYPES.indexOf(t);return i<0?99:i};
-const spLink=p=>cmUrl(p.en);
+const spLink=p=>p.i?cmId(p.i):cmUrl(p.en);
 const spP=p=>p.p||p.p30||p.pl||0;
 const sest=t=>{$('#sest').textContent=t||''};
 let SP=null,spLoading=null,SBY=new Map(),sev={mode:'home'},sCur=null,sfT='',sfO='',ssTimer=0,addModeS=false,spCur=null,dlgKind='card';
