@@ -344,6 +344,45 @@ header .wrap>h1,header .wrap>.sub,header .wrap>.stats{grid-column:1;max-width:no
 .slot .sp{font-weight:700;font-size:13px}
 .chk{display:flex;gap:10px;align-items:center;font-weight:600}.chk input{width:20px;height:20px;min-height:0}
 @media(max-width:600px){.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot .sn{font-size:11px}.binstats b{font-size:20px}}
+/* ---------- Vendre (annonces Vinted) ---------- */
+.ven-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ven-cam{font-size:17px}
+.ven-h{font-family:Orbitron,'Exo 2',sans-serif;font-size:17px;letter-spacing:.04em;margin:28px 0 12px}
+.ven-h .mute{font-family:'Exo 2',sans-serif;font-size:14px;font-weight:600;letter-spacing:0;margin-left:6px}
+.ven-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.ven-item{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;text-align:left;white-space:normal;padding:10px 14px;border-radius:16px;justify-content:stretch}
+.ven-th{width:56px;height:78px;border-radius:6px;overflow:hidden;background:var(--field);display:block}
+.ven-th img{width:100%;height:100%;object-fit:cover;display:block}
+.ven-tx{display:grid;gap:3px;min-width:0}.ven-tx b{overflow:hidden;text-overflow:ellipsis}.ven-tx small{color:var(--mute);font-weight:500}
+.ven-st{justify-self:start;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--cy)}
+.ven-st.pub{color:var(--vi)}.ven-st.vendu{color:var(--up)}
+.ven-pr{font-family:Orbitron,'Exo 2',sans-serif;font-size:16px;color:#fff}
+.ven-ship{margin-top:26px;max-width:760px}.ven-ship summary{cursor:pointer;font-weight:700;padding:8px 0}
+.ven-ship textarea{min-height:110px}
+.ven-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 14px}
+.ven-top h2{font-family:Orbitron,'Exo 2',sans-serif;font-size:22px;margin:0;letter-spacing:.04em}
+.ven-shot{max-width:260px;max-height:340px;border-radius:14px;display:block;margin-bottom:12px;box-shadow:var(--glow)}
+.ven-busy{font-size:16px;color:var(--cy)}
+.ven-cands{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:10px 0 18px}
+.ven-cand{display:grid;gap:4px;justify-items:center;text-align:center;white-space:normal;padding:10px;border-radius:16px;align-content:start}
+.ven-cand img{width:100%;max-width:150px;border-radius:8px;aspect-ratio:63/88;object-fit:cover}
+.ven-cand small{color:var(--mute);font-weight:500;font-size:12px}
+.ven-noimg{width:100%;max-width:150px;aspect-ratio:63/88;border-radius:8px;background:var(--field);display:grid;place-items:center;font-size:30px;color:var(--mute)}
+.ven-sf{display:flex;gap:8px;max-width:520px}.ven-sf input{flex:1}
+.ven-ed{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:22px;align-items:start}
+.ven-ph img{width:100%;border-radius:14px;box-shadow:var(--glow);display:block;margin-bottom:10px}
+.ven-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.ven-form{display:grid;gap:12px}.ven-form label{display:grid;gap:6px;font-weight:700}
+.ven-price{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ven-price div{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px}
+.ven-price span{font-size:12px;color:var(--mute)}.ven-price b{font-family:Orbitron,'Exo 2',sans-serif;font-size:16px}
+.ven-price div:last-child{border-color:rgba(34,211,238,.6)}.ven-price div:last-child b{color:var(--cy)}
+.ven-small{font-size:13px;margin:0}
+.ven-out{margin-top:24px;max-width:860px}
+.ven-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.ven-hd h3{margin:0;font-size:16px;font-family:Orbitron,'Exo 2',sans-serif;letter-spacing:.04em}
+.ven-box{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 0;white-space:pre-wrap;font:inherit;line-height:1.5;user-select:text}
+@media(max-width:700px){.ven-ed{grid-template-columns:1fr}.ven-ph img{max-width:280px}.ven-list{grid-template-columns:1fr}.ven-price b{font-size:14px}}
 </style>
 </head>
 <body>
@@ -364,7 +403,8 @@ header .wrap>h1,header .wrap>.sub,header .wrap>.stats{grid-column:1;max-width:no
     </div>
   </div>
 </header>
-<nav class="tabs" aria-label="Vues"><a href="#collection" id="tCol" aria-current="page">Mes cartes</a><a href="#scelle" id="tSea">Mon scellé</a><a href="#encyclopedie" id="tEnc">Encyclopédie</a><a href="#classeurs" id="tBin">Mes classeurs <span class="lock" aria-hidden="true">✦</span></a></nav>
+<nav class="tabs" aria-label="Vues"><a href="#collection" id="tCol" aria-current="page">Mes cartes</a><a href="#scelle" id="tSea">Mon scellé</a><a href="#encyclopedie" id="tEnc">Encyclopédie</a><a href="#vendre" id="tVen">Vendre</a><a href="#classeurs" id="tBin">Mes classeurs <span class="lock" aria-hidden="true">✦</span></a></nav>
+<main class="band" id="vVen" hidden style="padding-top:0"><div class="wrap"><section id="ven" aria-live="polite"><p class="stl">Chargement…</p></section></div></main>
 <main class="band" id="vBin" hidden style="padding-top:0"><div class="wrap"><section id="bin" aria-live="polite"><p class="stl">Chargement…</p></section></div></main>
 <main class="band" id="vSenc" hidden style="padding-top:0">
   <div class="wrap">
@@ -591,8 +631,8 @@ function open(k,c){
   $('#dlg').showModal();
 }
 
-async function shrink(file){
-  try{const bm=await createImageBitmap(file);const k=Math.min(1,1100/Math.max(bm.width,bm.height));
+async function shrink(file,max=1100){
+  try{const bm=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bm.width,bm.height));
     const cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
     cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
     return await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));}catch(e){return null}
@@ -1054,10 +1094,11 @@ sencHook=()=>{if(!SP||$('#vSenc').hidden)return;if(sev.mode==='set'&&sCur)drawSS
 
 async function route(){
   const hs=location.hash;
-  const v=hs==='#encyclopedie'?'enc':hs==='#encyclo-scelle'?'senc':hs==='#scelle'?'sea':hs.startsWith('#classeurs')?'bin':'col';
-  $('#vEnc').hidden=v!=='enc';$('#vSenc').hidden=v!=='senc';$('#vSea').hidden=v!=='sea';$('#vCol').hidden=v!=='col';$('#vBin').hidden=v!=='bin';
-  const ct={col:'#tCol',sea:'#tSea',enc:'#tEnc',senc:'#tEnc',bin:'#tBin'}[v];
-  ['#tCol','#tSea','#tEnc','#tBin'].forEach(t=>{if(t===ct)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
+  const v=hs==='#encyclopedie'?'enc':hs==='#encyclo-scelle'?'senc':hs==='#scelle'?'sea':hs.startsWith('#classeurs')?'bin':hs==='#vendre'?'ven':'col';
+  $('#vEnc').hidden=v!=='enc';$('#vSenc').hidden=v!=='senc';$('#vSea').hidden=v!=='sea';$('#vCol').hidden=v!=='col';$('#vBin').hidden=v!=='bin';$('#vVen').hidden=v!=='ven';
+  const ct={col:'#tCol',sea:'#tSea',enc:'#tEnc',senc:'#tEnc',bin:'#tBin',ven:'#tVen'}[v];
+  if(v==='ven'){if(window.VEN)window.VEN.route();else window.addEventListener('ven-ready',()=>window.VEN.route(),{once:true})}
+  ['#tCol','#tSea','#tEnc','#tBin','#tVen'].forEach(t=>{if(t===ct)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
   if(v!=='enc'&&addMode)endAdd();
   if(v!=='senc'&&addModeS)endSAdd();
   if(v==='enc'){
@@ -1082,10 +1123,11 @@ $('#saddx').addEventListener('click',()=>{endSAdd();location.hash='scelle'});
 $('#smanual').addEventListener('click',()=>{endSAdd();location.hash='scelle';open('sealed',null)});
 window.addEventListener('hashchange',route);
 /* outils partagés avec le module Mes classeurs */
-window.APP={loadIndex,loadBloc,SETS,esc,eur,num,arr,fdate,offImg,cmLink,get EI(){return EI},get cards(){return cards}};
+window.APP={loadIndex,loadBloc,loadSearch,SETS,PH,esc,eur,num,arr,fdate,offImg,cmLink,norm,shrink,get assets(){return assets},get EI(){return EI},get cards(){return cards}};
 route();
 }
 </script>
 <script type="module" src="classeurs.js"></script>
+<script type="module" src="vendre.js"></script>
 </body>
 </html>
