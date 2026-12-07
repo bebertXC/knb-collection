@@ -46,26 +46,98 @@ async function getWorker() {
   worker = await T.createWorker('fra');
   return worker;
 }
-// découpe une zone de l'image (fractions de la largeur et de la hauteur), agrandie et en niveaux de gris
-async function band(blob, y0, y1, scale, x0 = 0, x1 = 1) {
-  const bm = await createImageBitmap(blob);
+/* ---------- Préparation de l'image (lumière, contraste) ---------- */
+// découpe une zone (fractions de la largeur/hauteur) et la met à une largeur fixe
+async function zone(bm, z, W) {
+  const [y0, y1, x0 = 0, x1 = 1] = z;
   const sx = Math.round(bm.width * x0), sw = Math.round(bm.width * (x1 - x0));
   const sy = Math.round(bm.height * y0), sh = Math.round(bm.height * (y1 - y0));
-  const k = Math.min(scale, 2400 / sw);
-  const cv = document.createElement('canvas'); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
-  const x = cv.getContext('2d'); x.filter = 'grayscale(1) contrast(1.5)';
+  const k = W / sw;
+  const cv = document.createElement('canvas'); cv.width = Math.round(sw * k); cv.height = Math.max(1, Math.round(sh * k));
+  const x = cv.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high';
   x.drawImage(bm, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
   return cv;
 }
-async function readCard(blob) {
-  const w = await getWorker();
-  const parts = [];
-  // haut (nom), bas (numéro), coin bas-gauche très agrandi (petits numéros type TG05/TG30), carte entière
-  for (const z of [[0, .2, 1.6], [.8, 1, 2.2], [.86, 1, 3.2, 0, .5], [0, 1, 1]]) {
-    try { const { data } = await w.recognize(await band(blob, ...z)); parts.push(data.text || ''); } catch (e) { }
+// mode : 'clair' (niveaux étirés), 'local' (seuil adapté aux ombres), 'net' (noir et blanc global)
+function prep(cv, mode) {
+  const x = cv.getContext('2d', { willReadFrequently: true });
+  const W = cv.width, H = cv.height, im = x.getImageData(0, 0, W, H), d = im.data, n = W * H;
+  const g = new Uint8ClampedArray(n);
+  const hist = new Uint32Array(256);
+  for (let i = 0, j = 0; i < n; i++, j += 4) { const v = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000 | 0; g[i] = v; hist[v]++; }
+  // étirement : 1 % les plus sombres -> noir, 1 % les plus clairs -> blanc
+  let lo = 0, hi = 255, acc = 0;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc > n * .01) { lo = v; break; } }
+  acc = 0; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > n * .01) { hi = v; break; } }
+  const span = Math.max(1, hi - lo);
+  for (let i = 0; i < n; i++) g[i] = (g[i] - lo) * 255 / span;
+  let out = g;
+  if (mode === 'local') {
+    // seuil de Bradley : chaque pixel est comparé à la moyenne de son voisinage (corrige ombres et lumière inégale)
+    const S = Math.max(8, W >> 4) >> 1, T = .14, I = new Float64Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) { let r = 0; for (let x2 = 0; x2 < W; x2++) { r += g[y * W + x2]; I[(y + 1) * (W + 1) + x2 + 1] = I[y * (W + 1) + x2 + 1] + r; } }
+    out = new Uint8ClampedArray(n);
+    for (let y = 0; y < H; y++) {
+      const ya = Math.max(0, y - S), yb = Math.min(H, y + S + 1);
+      for (let x2 = 0; x2 < W; x2++) {
+        const xa = Math.max(0, x2 - S), xb = Math.min(W, x2 + S + 1);
+        const sum = I[yb * (W + 1) + xb] - I[ya * (W + 1) + xb] - I[yb * (W + 1) + xa] + I[ya * (W + 1) + xa];
+        out[y * W + x2] = g[y * W + x2] * (xb - xa) * (yb - ya) < sum * (1 - T) ? 0 : 255;
+      }
+    }
+  } else if (mode === 'net') {
+    // seuil d'Otsu
+    const h2 = new Uint32Array(256); for (let i = 0; i < n; i++) h2[g[i]]++;
+    let sum = 0; for (let v = 0; v < 256; v++) sum += v * h2[v];
+    let sB = 0, wB = 0, best = 0, th = 128;
+    for (let v = 0; v < 256; v++) { wB += h2[v]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += v * h2[v];
+      const mB = sB / wB, mF = (sum - sB) / wF, b = wB * wF * (mB - mF) * (mB - mF); if (b > best) { best = b; th = v; } }
+    out = new Uint8ClampedArray(n); for (let i = 0; i < n; i++) out[i] = g[i] > th ? 255 : 0;
   }
-  return parts.join('\n');
+  for (let i = 0, j = 0; i < n; i++, j += 4) { d[j] = d[j + 1] = d[j + 2] = out[i]; d[j + 3] = 255; }
+  x.putImageData(im, 0, 0);
+  return cv;
 }
+
+// photo recadrée par le viseur : on connaît la place du nom et du numéro sur la carte
+const Z_CROP = { num0: [.92, 1, 0, .5], numN: [.935, .985, 0, .45], num1: [.9, 1, .5, 1], name: [.02, .14, .05, .8], all: [0, 1] };
+const Z_FREE = { num0: [.84, 1, 0, .55], numN: [.86, 1, 0, .5], num1: [.8, 1, .45, 1], name: [0, .22], all: [0, 1] };
+function invert(cv) {
+  const x = cv.getContext('2d', { willReadFrequently: true }), im = x.getImageData(0, 0, cv.width, cv.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = 255 - d[i];
+  x.putImageData(im, 0, 0); return cv;
+}
+async function ocr(w, cv, psm) {
+  await w.setParameters({ tessedit_pageseg_mode: psm });
+  const { data } = await w.recognize(cv);
+  return data.text || '';
+}
+// essais du plus rapide au plus lourd ; on s'arrête dès que la carte est sûre
+const PASSES = [
+  [['num0', 'local', '11', 1000], ['numN', 'local', '11', 1000], ['name', 'clair', '6', 1400]],
+  [['num1', 'local', '11', 1000], ['all', 'clair', '3', 1400]],
+  [['num0', 'net', '11', 1000], ['num0', 'local', '11', 1400, true], ['name', 'local', '6', 1400]]
+];
+const sure = res => { const a = res[0], b = res[1]; return a && a[1] >= 14 && (!b || a[1] - b[1] >= 4); };
+// step(message, cartes trouvées jusqu'ici) est appelé après chaque essai
+async function readAndFind(blob, cropped, step) {
+  const w = await getWorker();
+  const bm = await createImageBitmap(blob);
+  const Z = cropped ? Z_CROP : Z_FREE;
+  let text = '', res = [];
+  for (let i = 0; i < PASSES.length; i++) {
+    for (const [k, mode, psm, W, inv] of PASSES[i]) {
+      try { let cv = prep(await zone(bm, Z[k], W), mode); if (inv) cv = invert(cv); text += '\n' + await ocr(w, cv, psm); } catch (e) { }
+    }
+    res = await findScored(text);
+    if (sure(res) || i === PASSES.length - 1) break;
+    step && await step('Lecture de la carte… essai ' + (i + 2) + '/' + PASSES.length, res.map(x => x[0]));
+  }
+  try { await w.setParameters({ tessedit_pageseg_mode: '3' }); } catch (e) { }
+  return { text, rows: res.map(x => x[0]) };
+}
+async function readCard(blob) { return (await readAndFind(blob, false)).text; }
 
 /* ---------- Trouver la carte à partir du texte lu ---------- */
 // numéro tel qu'imprimé : 4/102, TG05/TG30
@@ -79,9 +151,16 @@ function splitNo(s) {
   return isNaN(n) ? null : { p: m[1], n };
 }
 function numbersIn(text) {
-  const T = String(text).toUpperCase();
+  // "TG" est souvent lu T1G, 1G, IG, T6… sur les petits caractères blancs des cartes TG
+  const T = String(text).toUpperCase().replace(/(?:T1G|T1|1G|IG|T6|7G)(?=\s?[0-9O][0-9OILTA])/g, 'TG');
   const out = [];
-  for (const m of T.matchAll(/([A-Z]{0,4}\s?[0-9OIL]{1,3})\s*[\/|]\s*([A-Z]{0,4}\s?[0-9OIL]{2,3})(?![0-9])/g)) {
+  // Galeries (TG05, GG12) : dans ces numéros, les lettres lues sont forcément des chiffres mal lus
+  const DIG = { O: '0', I: '1', L: '1', T: '1', A: '1', Z: '2', S: '5', B: '8' };
+  for (const m of T.matchAll(/(?<![\/|]\s?)(TG|GG)\s?([0-9OILTAZSB]{2})(?![0-9])/g)) {
+    const n = parseInt(m[2].replace(/[OILTAZSB]/g, c => DIG[c]), 10);
+    if (n > 0 && n <= 99) out.push({ p: m[1], n, off: 0 });
+  }
+  for (const m of T.matchAll(/([A-Z]{0,4}\s?[0-9OIL]{1,3})\s*[\/|]\s*[:\-.,']?\s*([A-Z]{0,4}\s?[0-9OIL]{2,3})/g)) {
     const a = splitNo(m[1]), b = splitNo(m[2]);
     if (a && b && /\d/.test(m[0])) out.push({ p: a.p.slice(-2), n: a.n, off: b.n });
   }
@@ -102,7 +181,7 @@ function lev1(a, b) { // distance d'édition <= 1 ?
   }
   return e + (la - i) + (lb - j) <= 1;
 }
-async function findCards(text) {
+async function findScored(text) {
   await A().loadIndex();
   const rows = await A().loadSearch();
   const t = ' ' + N(text) + ' ';
@@ -143,8 +222,9 @@ async function findCards(text) {
     }
     if (s > 0) score.set(r, s);
   }
-  return [...score.entries()].sort((x, y) => y[1] - x[1]).slice(0, 8).map(x => x[0]);
+  return [...score.entries()].sort((x, y) => y[1] - x[1]).slice(0, 12);
 }
+async function findCards(text) { return (await findScored(text)).map(x => x[0]); }
 function manualSearch(q) {
   return A().loadSearch().then(rs => {
     const m = String(q).toUpperCase().match(/\b([A-Z]{0,4}\d{1,3})\s*(?:\/\s*[A-Z]{0,4}(\d{2,3}))?\b/);
@@ -223,7 +303,7 @@ function drawList() {
   root().innerHTML =
     '<div class="bin-hero ven-hero"><h2>Vendre une carte</h2>' +
     '<p>Prends ta carte en photo : l\'app la reconnaît, te propose un prix et prépare l\'annonce Vinted (titre, description, prix). Tu n\'as plus qu\'à copier-coller.</p>' +
-    '<div class="ven-go"><label class="btn cmb ven-cam">📷 Scanner une carte<input id="vcam" type="file" accept="image/*" capture="environment" hidden></label>' +
+    '<div class="ven-go"><button type="button" id="vlive" class="cmb ven-cam">📷 Scanner une carte</button><input id="vcam" type="file" accept="image/*" capture="environment" hidden>' +
     '<label class="btn">🖼️ Choisir une photo<input id="vpick" type="file" accept="image/*" hidden></label>' +
     '<button type="button" id="vman">🔎 Chercher la carte</button></div></div>' +
     '<h3 class="ven-h">Mes annonces prêtes <span class="mute">' + list.length + (list.length ? ' · ' + esc(eur(tot)) + ' à vendre' : '') + '</span></h3>' +
@@ -243,7 +323,7 @@ function drawScan() {
   if (s.url) h += '<img class="ven-shot" alt="Ta photo" src="' + esc(s.url) + '">';
   if (s.busy) h += '<p class="stl ven-busy">' + esc(s.busy) + '</p>';
   if (s.cands && s.cands.length) {
-    h += '<p>' + (s.fromText ? 'Voici les cartes qui correspondent le mieux. Touche la bonne :' : 'Résultats :') + '</p><div class="ven-cands">' +
+    h += '<p>' + (s.busy && s.partial ? 'Premières propositions (je continue à chercher) — touche la bonne si elle y est :' : s.fromText ? 'Voici les cartes qui correspondent le mieux. Touche la bonne :' : 'Résultats :') + '</p><div class="ven-cands">' +
       s.cands.map((x, i) => '<button type="button" class="ven-cand" data-c="' + i + '">' +
         (x.img ? '<img alt="" loading="lazy" src="' + esc(x.img) + '">' : '<span class="ven-noimg">?</span>') +
         '<b>' + esc(x.n) + '</b><small>' + esc(x.setName) + ' · ' + esc(fno(x.l, x.off)) + '</small>' +
@@ -263,21 +343,83 @@ async function candsFrom(rows) {
   }
   return out;
 }
-async function startScan(file) {
+async function startScan(file, cropped) {
   if (!file) return;
-  const blob = await A().shrink(file, 1600) || file;
+  const blob = await A().shrink(file, 1800) || file;
   scan = { blob, url: URL.createObjectURL(blob), busy: 'Lecture de la carte… (la première fois, l\'outil de lecture se télécharge : quelques secondes)', fromText: true };
-  view = { mode: 'scan' }; draw();
+  const my = scan; view = { mode: 'scan' }; draw();
+  const step = async (t, rows) => {
+    if (view.mode !== 'scan' || scan !== my) return;
+    scan.busy = t;
+    if (rows && rows.length) { const c = await candsFrom(rows); if (view.mode === 'scan' && scan === my) { scan.cands = c; scan.partial = true; draw(); } }
+    else { const b = $('.ven-busy'); if (b) b.textContent = t; }
+  };
   try {
     await A().loadIndex();
-    const text = await readCard(blob);
-    if (view.mode !== 'scan') return;
-    scan.busy = 'Recherche de la carte…'; draw();
-    const rows = await findCards(text);
-    scan.cands = await candsFrom(rows);
-  } catch (e) { scan.cands = []; }
-  scan.busy = ''; scan.done = true;
-  if (view.mode === 'scan') draw();
+    const { rows } = await readAndFind(blob, !!cropped, step);
+    if (view.mode !== 'scan' || scan !== my) return;
+    const c = await candsFrom(rows);
+    if (view.mode !== 'scan' || scan !== my) return;
+    scan.cands = c;
+  } catch (e) { if (scan === my) scan.cands = []; }
+  if (view.mode !== 'scan' || scan !== my) return;
+  scan.busy = ''; scan.done = true; scan.partial = false;
+  draw();
+}
+
+/* ---------- Viseur : caméra dans l'app, cadre de carte, flash ---------- */
+let cam = null;   // { stream, track, el, torch }
+async function openCam() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#vcam').click(); return; }
+  const el = document.createElement('div'); el.className = 'ven-ov';
+  el.innerHTML = '<video playsinline muted autoplay></video><div class="ven-frame"><i></i><i></i><i></i><i></i></div>' +
+    '<p class="ven-tip">Place la carte dans le cadre, bien à plat, sans reflet</p>' +
+    '<div class="ven-bar"><button type="button" data-cam="x" aria-label="Fermer">✕</button>' +
+    '<button type="button" data-cam="shot" class="ven-shoot" aria-label="Prendre la photo"></button>' +
+    '<button type="button" data-cam="torch" aria-label="Flash" hidden>⚡</button></div>';
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  cam = { el, torch: false };
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    if (!cam) { stream.getTracks().forEach(t => t.stop()); return; }
+    cam.stream = stream; cam.track = stream.getVideoTracks()[0];
+    const v = el.querySelector('video'); v.srcObject = stream; await v.play().catch(() => { });
+    const caps = cam.track.getCapabilities ? cam.track.getCapabilities() : {};
+    if (caps.torch) el.querySelector('[data-cam=torch]').hidden = false;
+    if (caps.focusMode && caps.focusMode.includes('continuous')) cam.track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => { });
+  } catch (e) {
+    closeCam();
+    $('#vcam').click();   // pas d'accès à la caméra : appareil photo du téléphone
+  }
+  el.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-cam]'); if (!b) return;
+    const a = b.dataset.cam;
+    if (a === 'x') return closeCam();
+    if (a === 'torch' && cam && cam.track) {
+      cam.torch = !cam.torch;
+      cam.track.applyConstraints({ advanced: [{ torch: cam.torch }] }).catch(() => { });
+      b.classList.toggle('on', cam.torch); return;
+    }
+    if (a === 'shot') { const blob = await grab(); closeCam(); if (blob) startScan(blob, true); }
+  });
+}
+function closeCam() {
+  if (!cam) return;
+  if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
+  cam.el.remove(); document.body.style.overflow = ''; cam = null;
+}
+// découpe exactement la zone du cadre dans l'image de la caméra
+async function grab() {
+  const v = cam.el.querySelector('video'), f = cam.el.querySelector('.ven-frame');
+  const vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return null;
+  const vr = v.getBoundingClientRect(), fr = f.getBoundingClientRect();
+  const k = Math.max(vr.width / vw, vr.height / vh);              // object-fit: cover
+  const ox = vr.left + (vr.width - vw * k) / 2, oy = vr.top + (vr.height - vh * k) / 2;
+  let sx = (fr.left - ox) / k, sy = (fr.top - oy) / k, sw = fr.width / k, sh = fr.height / k;
+  sx = Math.max(0, sx); sy = Math.max(0, sy); sw = Math.min(vw - sx, sw); sh = Math.min(vh - sy, sh);
+  const cv = document.createElement('canvas'); cv.width = Math.round(sw); cv.height = Math.round(sh);
+  cv.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  return await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
 }
 async function pick(i) {
   const x = scan.cands[i]; if (!x) return;
@@ -372,6 +514,7 @@ function wire() {
   });
   r.addEventListener('click', async e => {
     const t = e.target.closest('button,[data-d]'); if (!t) return;
+    if (t.id === 'vlive') { openCam(); return; }
     if (t.id === 'vman') { scan = { fromText: false }; view = { mode: 'scan' }; draw(); setTimeout(() => $('#vsq') && $('#vsq').focus(), 50); return; }
     if (t.id === 'vback') { if (scan && scan.url) URL.revokeObjectURL(scan.url); scan = null; view = { mode: 'list' }; draw(); return; }
     if (t.dataset.d) { view = { mode: 'edit', id: t.dataset.d }; draw(); window.scrollTo(0, 0); return; }
@@ -402,6 +545,6 @@ function wire() {
 wire();
 window.VEN = {
   route() { if (view.mode === 'scan' && !scan) view = { mode: 'list' }; draw(); },
-  _test: { readCard, findCards, numbersIn }
+  _test: { readCard, readAndFind, findCards, numbersIn, prep, zone }
 };
 window.dispatchEvent(new Event('ven-ready'));
