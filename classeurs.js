@@ -43,9 +43,11 @@ async function boot() {
         }, () => { msg('Impossible de charger tes classeurs pour le moment.'); });
       }
       draw();
+      window.dispatchEvent(new Event('auth-change'));
     });
   } catch (e) {
     user = null; fb = null;
+    window.dispatchEvent(new Event('auth-change'));
     root().innerHTML = '<p class="stl">Le service de comptes n\'a pas pu se charger. Vérifie ta connexion internet puis recharge la page.</p>';
   }
   ready = true;
@@ -112,23 +114,26 @@ function draw() {
   if (view.binder) drawBinder(); else drawList();
 }
 
+// Formulaire de connexion partagé (Mes classeurs, Vendre…)
+function loginForm() {
+  return '<form class="auth" data-auth-form novalidate>' +
+    '<label>Adresse e-mail<input name="mail" type="email" autocomplete="email" required></label>' +
+    '<label>Mot de passe<input name="pass" type="password" autocomplete="current-password" minlength="6" required></label>' +
+    '<div class="auth-b"><button type="submit" class="primary">Se connecter</button><button type="button" data-auth="up">Créer un compte</button></div>' +
+    '<button type="button" class="linkb" data-auth="reset">Mot de passe oublié ?</button>' +
+    '<p class="auth-msg" role="alert"></p></form>';
+}
 function drawLogin() {
   root().innerHTML =
-    '<div class="bin-hero"><h2>Mes classeurs</h2><p>Crée un compte gratuit pour ranger tes <b>master sets</b> : progression carte par carte (reverses comprises), valeur du set complet et <b>ce qu\'il te reste à payer</b> pour le finir. Tes classeurs te suivent sur tous tes appareils.</p>' +
-    '<p class="mute">« Mes cartes », « Mon scellé » et l\'encyclopédie restent accessibles sans compte.</p></div>' +
-    '<form class="auth" id="authF" novalidate>' +
-    '<label>Adresse e-mail<input id="aMail" type="email" autocomplete="email" required></label>' +
-    '<label>Mot de passe<input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>' +
-    '<div class="auth-b"><button type="submit" class="primary" data-a="in">Se connecter</button><button type="button" data-a="up">Créer un compte</button></div>' +
-    '<button type="button" class="linkb" data-a="reset">Mot de passe oublié ?</button>' +
-    '<p id="binMsg" class="auth-msg" role="alert"></p></form>';
+    '<div class="bin-hero"><h2>Mes classeurs</h2><p>Connecte-toi pour ranger tes <b>master sets</b> : progression carte par carte (reverses comprises), valeur du set complet et <b>ce qu\'il te reste à payer</b> pour le finir. Tes classeurs te suivent sur tous tes appareils.</p>' +
+    '<p class="mute">« Mes cartes », « Mon scellé » et l\'encyclopédie restent accessibles sans compte.</p></div>' + loginForm();
 }
 
 function drawList() {
   const r = root();
   r.innerHTML =
     '<div class="bin-top"><div><h2>Mes classeurs</h2><p class="mute">Connecté : ' + esc(user.email) + '</p></div>' +
-    '<div class="bin-act"><button type="button" class="primary" data-a="new">' + A().ico('plus') + 'Nouveau classeur</button><button type="button" data-a="out">Se déconnecter</button></div></div>' +
+    '<div class="bin-act"><button type="button" class="primary" data-a="new">' + A().ico('plus') + 'Nouveau classeur</button><button type="button" data-auth="out">Se déconnecter</button></div></div>' +
     '<p id="binMsg" class="stl" role="status"></p>' +
     (binders.length ? '<div class="bins" id="bins"></div>' :
       '<div class="bin-hero"><p>Tu n\'as pas encore de classeur. Crée ton premier master set avec « Nouveau classeur ».</p></div>');
@@ -236,7 +241,6 @@ document.addEventListener('click', async e => {
   const act = a.dataset.a;
   if (act === 'back') { location.hash = 'classeurs'; return; }
   if (act === 'new') { try { await A().loadIndex(); dlg().showModal(); } catch (err) { msg('L\'encyclopédie n\'a pas pu se charger.'); } return; }
-  if (act === 'out') { await fb.signOut(auth); location.hash = 'classeurs'; return; }
   if (act === 'rename') {
     const b = binders.find(x => x.id === view.binder); const n = b && prompt('Nouveau nom du classeur :', b.name);
     if (n && n.trim()) fb.updateDoc(bref(b.id), { name: n.trim().slice(0, 80) }).catch(err => msg(errText(err)));
@@ -249,16 +253,24 @@ document.addEventListener('click', async e => {
     }
     return;
   }
-  if (act === 'up' || act === 'reset') { authAct(act); }
 });
-document.addEventListener('submit', e => { if (e.target.id === 'authF') { e.preventDefault(); authAct('in'); } });
+// Connexion / déconnexion, où que soit le formulaire
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-auth]'); if (!b) return;
+  if (b.dataset.auth === 'out') { if (fb) fb.signOut(auth).then(() => { if (view.binder) location.hash = 'classeurs'; }); return; }
+  authAct(b.dataset.auth, b.closest('form'));
+});
+document.addEventListener('submit', e => { if (e.target.matches('[data-auth-form]')) { e.preventDefault(); authAct('in', e.target); } });
 document.addEventListener('change', e => {
   if (e.target.id === 'bF') { view.filter = e.target.value; drawBinder(); }
   if (e.target.id === 'bS') { view.sort = e.target.value; drawBinder(); }
 });
-async function authAct(act) {
-  const mail = $('#aMail').value.trim(), pass = $('#aPass').value;
+async function authAct(act, f) {
+  if (!f) return;
+  const mail = f.elements.mail.value.trim(), pass = f.elements.pass.value;
+  const msg = t => { f.querySelector('.auth-msg').textContent = t || ''; };
   msg('');
+  if (!fb) { msg('Le service de comptes n\'a pas pu se charger. Recharge la page.'); return; }
   try {
     if (act === 'reset') {
       if (!mail) { msg('Entre ton adresse e-mail, puis clique à nouveau sur « Mot de passe oublié ? ».'); return; }
@@ -272,6 +284,8 @@ async function authAct(act) {
 }
 
 /* ---------- Navigation ---------- */
+// État du compte, lu par les autres onglets (Vendre…)
+window.AUTH = { get enabled() { return !!CONFIG; }, get user() { return user; }, loginForm };
 window.BIN = {
   route() {
     const m = location.hash.match(/^#classeurs\/(.+)$/);

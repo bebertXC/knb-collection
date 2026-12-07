@@ -292,7 +292,20 @@ function texts(d) {
 }
 
 /* ---------- Écrans ---------- */
+// Vendre demande un compte (comme Mes classeurs)
+function gate() {
+  const au = window.AUTH;
+  if (!au || au.user === undefined) { root().innerHTML = '<p class="stl">Connexion…</p>'; return false; }
+  if (!au.enabled) { root().innerHTML = '<div class="bin-hero"><h2>Vendre</h2><p class="mute">Cet espace demande un compte, mais la connexion n\'est pas encore activée sur le site.</p></div>'; return false; }
+  if (au.user) return true;
+  closeCam();
+  root().innerHTML =
+    '<div class="bin-hero"><h2>Vendre</h2><p>Connecte-toi pour scanner tes cartes et préparer tes annonces Vinted : reconnaissance de la carte, <b>prix conseillé</b> selon l\'état, titre et description prêts à copier.</p>' +
+    '<p class="mute">« Mes cartes », « Mon scellé » et l\'encyclopédie restent accessibles sans compte.</p></div>' + au.loginForm();
+  return false;
+}
 function draw() {
+  if (!gate()) return;
   if (view.mode === 'edit') return drawEdit();
   if (view.mode === 'scan') return drawScan();
   drawList();
@@ -315,7 +328,8 @@ function drawList() {
       '<span class="ven-pr">' + esc(eur(d.prix)) + '</span></button>').join('') + '</div>'
       : '<div class="panel mute">Aucune annonce pour l\'instant. Scanne ta première carte pour préparer une annonce.</div>') +
     '<details class="ven-ship"><summary>Mon texte d\'envoi (ajouté à chaque annonce)</summary>' +
-    '<textarea id="vship" rows="4">' + esc(ship()) + '</textarea><p class="mute">Enregistré automatiquement.</p></details>';
+    '<textarea id="vship" rows="4">' + esc(ship()) + '</textarea><p class="mute">Enregistré automatiquement.</p></details>' +
+    '<p class="mute ven-acct">Connecté : ' + esc(window.AUTH.user.email) + ' · <button type="button" class="linkb" data-auth="out">Se déconnecter</button></p>';
 }
 function drawScan() {
   const s = scan || {};
@@ -543,6 +557,7 @@ function wire() {
 }
 
 wire();
+window.addEventListener('auth-change', () => { const v = $('#vVen'); if (v && !v.hidden) draw(); });
 window.VEN = {
   route() { if (view.mode === 'scan' && !scan) view = { mode: 'list' }; draw(); },
   _test: { readCard, readAndFind, findCards, numbersIn, prep, zone }
