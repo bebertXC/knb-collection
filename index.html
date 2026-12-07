@@ -362,6 +362,35 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 .acc-row b{font-weight:550;word-break:break-all}
 .acc-soon{opacity:.75}
 
+/* ---------- Accueil ---------- */
+.home-hero{position:relative;overflow:hidden;padding:32px;border-radius:var(--r3);border:1px solid var(--bd);background:radial-gradient(120% 140% at 100% 0%,var(--acs),transparent 60%),linear-gradient(180deg,var(--s1),var(--bg));margin-bottom:8px}
+.home-hero h1{font-size:30px;font-weight:750;letter-spacing:-.01em;line-height:1.15}
+.home-hero p{color:var(--tx2);margin-top:8px;max-width:620px;font-size:15px}
+.home-hero .acts-h{margin-top:20px;justify-content:flex-start}
+.home-kpi{display:flex;flex-wrap:wrap;gap:24px;margin-top:22px}
+.home-kpi div span{display:block;font-size:11px;color:var(--tx3);font-weight:550;text-transform:uppercase;letter-spacing:.05em}
+.home-kpi div b{font-size:20px;font-weight:700}
+.home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.home-tile{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:var(--r3);background:var(--s1);border:1px solid var(--bd);color:var(--tx);text-decoration:none;transition:border-color .15s,background .15s,transform .15s;min-height:168px}
+.home-tile:hover{border-color:var(--acb);background:var(--s2);transform:translateY(-2px)}
+.home-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--acs);color:var(--ac2)}
+.home-ic .ico{width:22px;height:22px}
+.home-tile h3{font-size:17px;font-weight:650;display:flex;align-items:center;gap:8px}
+.home-tile p{font-size:14px;color:var(--tx2);flex:1}
+.home-tile small{font-size:13px;color:var(--tx3);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-tile small b{color:var(--tx);font-weight:600}
+.home-tile small .ico{width:16px;height:16px;color:var(--ac2)}
+.home-cal{display:grid;gap:0;padding:8px 20px}
+.home-cal a.row{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--bd);color:var(--tx);text-decoration:none}
+.home-cal a.row:first-child{border-top:0}
+.home-cal .sor-d{width:52px;height:58px}
+.home-cal .sor-d b{font-size:18px}
+.home-cal .hc-t{flex:1;min-width:0}
+.home-cal .hc-t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-cal .hc-t small{color:var(--tx3);font-size:13px}
+.home-cal .hc-more{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 0 6px;border-top:1px solid var(--bd);color:var(--ac2);text-decoration:none;font-weight:550;font-size:14px}
+.home-cal .hc-more .ico{width:16px;height:16px}
+
 /* ---------- Sorties ---------- */
 .sor-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .sor-leg{font-size:12px;color:var(--tx3);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -392,6 +421,10 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 .sor-foot{margin-top:24px;font-size:13px}
 
 /* ---------- Téléphone ---------- */
+@media(max-width:1180px){
+  .tabs a{padding:8px 9px}
+  .tabs .tl{display:none}.tabs .ts{display:inline}
+}
 @media(max-width:900px){
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabs a{padding:8px 10px}
@@ -403,8 +436,13 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
   .appbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(11,12,21,.96)}
   .appbar .wrap{height:56px}
   .acct-btn{margin-left:auto}
+  .home-hero{padding:22px}.home-hero h1{font-size:24px}
+  .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .home-tile{padding:14px;min-height:0;gap:8px}.home-tile h3{font-size:15px}.home-tile p{font-size:13px}.home-ic{width:38px;height:38px}
+  .tabs .desk{display:none}
+  .tabs a{font-size:10.5px}
   .sor-it{padding:12px;gap:12px}.sor-d{width:52px;height:60px}.sor-d b{font-size:18px}.sor-rn{width:auto;min-width:56px}
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;gap:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(14,16,28,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--bd);padding:4px 4px env(safe-area-inset-bottom)}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;gap:0;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(14,16,28,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--bd);padding:4px 4px env(safe-area-inset-bottom)}
   .tabs a{flex-direction:column;gap:3px;padding:6px 2px;font-size:11px;font-weight:550;border-radius:var(--r1);justify-content:center}
   .tabs a[aria-current=page]{background:transparent;box-shadow:none;color:var(--ac2)}
   .tabs a .ico{width:22px;height:22px}
@@ -461,22 +499,27 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
   <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
 </svg>
 <header class="appbar">
   <div class="wrap">
-    <a class="brand" href="#collection" aria-label="KNB TCG, ma collection">
+    <a class="brand" href="#accueil" aria-label="KNB TCG, accueil">
       <span class="brand-logo"><img src="logo.webp" alt="" width="40" height="40" decoding="async"></span>
       <span class="brand-tx"><b>KNB TCG</b><small>Collection Pokémon</small></span>
     </a>
     <nav class="tabs" aria-label="Sections">
-      <a href="#collection" id="tCol" aria-current="page"><svg class="ico"><use href="#i-cards"/></svg><span class="tl">Mes cartes</span><span class="ts">Cartes</span></a>
+      <a href="#accueil" id="tHome" aria-current="page"><svg class="ico"><use href="#i-home"/></svg><span class="tl">Accueil</span><span class="ts">Accueil</span></a>
+      <a href="#collection" id="tCol"><svg class="ico"><use href="#i-cards"/></svg><span class="tl">Mes cartes</span><span class="ts">Cartes</span></a>
       <a href="#scelle" id="tSea"><svg class="ico"><use href="#i-box"/></svg><span class="tl">Mon scellé</span><span class="ts">Scellé</span></a>
       <a href="#encyclopedie" id="tEnc"><svg class="ico"><use href="#i-book"/></svg><span class="tl">Encyclopédie</span><span class="ts">Encyclo</span></a>
       <a href="#vendre" id="tVen"><svg class="ico"><use href="#i-tag"/></svg><span class="tl">Vendre</span><span class="ts">Vendre</span><svg class="ico lock" aria-label="compte requis"><use href="#i-lock"/></svg></a>
       <a href="#classeurs" id="tBin"><svg class="ico"><use href="#i-folder"/></svg><span class="tl">Mes classeurs</span><span class="ts">Classeurs</span><svg class="ico lock" aria-label="compte requis"><use href="#i-lock"/></svg></a>
+      <a href="#calendrier" id="tCal" class="desk"><svg class="ico"><use href="#i-cal"/></svg><span class="tl">Calendrier</span><span class="ts">Calendrier</span></a>
     </nav>
     <a href="#compte" id="tAcc" class="acct-btn" aria-label="Mon compte"><span class="acct-av" id="accAv"><svg class="ico"><use href="#i-user"/></svg></span><span class="acct-l" id="accL">Se connecter</span></a>
   </div>
@@ -496,11 +539,11 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 <main id="vVen" hidden><div class="wrap"><section id="ven" aria-live="polite"><p class="stl">Chargement…</p></section></div></main>
 <main id="vAcc" hidden><div class="wrap"><section id="acc" aria-live="polite"><p class="stl">Chargement…</p></section></div></main>
 <main id="vBin" hidden><div class="wrap"><section id="bin" aria-live="polite"><p class="stl">Chargement…</p></section></div></main>
+<main id="vHome" hidden><div class="wrap"><section id="home"><p class="stl">Chargement…</p></section></div></main>
 <main id="vSor" hidden>
   <div class="wrap">
     <div class="page-head">
-      <div><h2>Encyclopédie</h2><p>Les prochaines sorties du JCC Pokémon en France, en anglais et au Japon : annonces officielles et fuites, mises à jour chaque jour.</p></div>
-      <nav class="seg" aria-label="Encyclopédie"><a href="#encyclopedie">Cartes</a><a href="#encyclo-scelle">Scellé</a><a href="#sorties" aria-current="page">Sorties</a></nav>
+      <div><h2>Calendrier des sorties</h2><p>Les prochaines sorties du JCC Pokémon en France, en anglais et au Japon : annonces officielles et fuites, avec leurs sources.</p></div>
     </div>
     <section id="sor" aria-live="polite"><p class="stl">Chargement…</p></section>
   </div>
@@ -509,7 +552,7 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
   <div class="wrap">
     <div class="page-head">
       <div><h2>Encyclopédie</h2><p>Tous les produits scellés français, avec leur cote Cardmarket mise à jour chaque jour.</p></div>
-      <nav class="seg" aria-label="Encyclopédie"><a href="#encyclopedie">Cartes</a><a href="#encyclo-scelle" aria-current="page">Scellé</a><a href="#sorties">Sorties</a></nav>
+      <nav class="seg" aria-label="Encyclopédie"><a href="#encyclopedie">Cartes</a><a href="#encyclo-scelle" aria-current="page">Scellé</a></nav>
     </div>
     <div id="saddbar" class="addbar" hidden>
       <p><b>Ajouter un produit scellé :</b> cherche-le ou ouvre sa série, clique sur le produit, puis sur « Ajouter à ma collection ».</p>
@@ -543,7 +586,7 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
   <div class="wrap">
     <div class="page-head">
       <div><h2>Encyclopédie</h2><p>Toutes les cartes françaises, avec leur cote Cardmarket mise à jour chaque jour.</p></div>
-      <nav class="seg" aria-label="Encyclopédie"><a href="#encyclopedie" aria-current="page">Cartes</a><a href="#encyclo-scelle">Scellé</a><a href="#sorties">Sorties</a></nav>
+      <nav class="seg" aria-label="Encyclopédie"><a href="#encyclopedie" aria-current="page">Cartes</a><a href="#encyclo-scelle">Scellé</a></nav>
     </div>
     <div id="addbar" class="addbar" hidden>
       <p><b>Ajouter une carte :</b> cherche-la ou ouvre sa série, clique sur la carte, puis sur « Ajouter à ma collection ».</p>
@@ -674,6 +717,7 @@ $('#pt').innerHTML='<option value="">Tous les types</option>'+TYPES.map(t=>'<opt
 $('#sty').innerHTML=$('#pt').innerHTML;
 
 const val=c=>num(c.fr)>0?num(c.fr):num(c.value);
+let SUM=null;
 function stats(){
   let v=0,b=0,best=null;const part={cards:[0,0],sealed:[0,0]};
   for(const k of ['cards','sealed'])for(const c of list(k)){const q=Math.max(1,num(c.qty));v+=val(c)*q;b+=num(c.buy)*q;part[k][0]+=q;part[k][1]+=val(c)*q;
@@ -685,6 +729,7 @@ function stats(){
   $('#sBestD').textContent=best&&best.g>0?sgn(best.g):'';
   const last=cards.concat(sealed).map(c=>num(c.fr)>0?c.frDate||'':c.valueDate||'').sort().pop();
   const [nc,vc]=part.cards,[ns,vs]=part.sealed;
+  SUM={nc,vc,ns,vs,v,b,g,last};window.dispatchEvent(new Event('stats-change'));
   $('#sub').textContent=nc+(nc>1?' cartes':' carte')+' ('+eur(vc)+') · '+ns+(ns>1?' produits scellés':' produit scellé')+' ('+eur(vs)+')'+(last?' · dernière cote le '+fdate(last):'');
 }
 
@@ -1212,12 +1257,12 @@ sencHook=()=>{if(!SP||$('#vSenc').hidden)return;if(sev.mode==='set'&&sCur)drawSS
 
 async function route(){
   const hs=location.hash;
-  const v=hs==='#encyclopedie'?'enc':hs==='#encyclo-scelle'?'senc':hs==='#scelle'?'sea':hs.startsWith('#classeurs')?'bin':hs==='#vendre'?'ven':hs==='#compte'?'acc':hs==='#sorties'?'sor':'col';
-  $('#vEnc').hidden=v!=='enc';$('#vSenc').hidden=v!=='senc';$('#vSea').hidden=v!=='sea';$('#vCol').hidden=v!=='col';$('#vBin').hidden=v!=='bin';$('#vVen').hidden=v!=='ven';$('#vAcc').hidden=v!=='acc';$('#vSor').hidden=v!=='sor';
+  const v=hs==='#encyclopedie'?'enc':hs==='#encyclo-scelle'?'senc':hs==='#scelle'?'sea':hs.startsWith('#classeurs')?'bin':hs==='#vendre'?'ven':hs==='#compte'?'acc':(hs==='#calendrier'||hs==='#sorties')?'sor':hs==='#collection'?'col':'home';
+  $('#vHome').hidden=v!=='home';$('#vEnc').hidden=v!=='enc';$('#vSenc').hidden=v!=='senc';$('#vSea').hidden=v!=='sea';$('#vCol').hidden=v!=='col';$('#vBin').hidden=v!=='bin';$('#vVen').hidden=v!=='ven';$('#vAcc').hidden=v!=='acc';$('#vSor').hidden=v!=='sor';
   document.body.dataset.view=v;
-  const ct={col:'#tCol',sea:'#tSea',enc:'#tEnc',senc:'#tEnc',sor:'#tEnc',bin:'#tBin',ven:'#tVen',acc:'#tAcc'}[v];
+  const ct={home:'#tHome',col:'#tCol',sea:'#tSea',enc:'#tEnc',senc:'#tEnc',sor:'#tCal',bin:'#tBin',ven:'#tVen',acc:'#tAcc'}[v];
   if(v==='ven'){if(window.VEN)window.VEN.route();else window.addEventListener('ven-ready',()=>window.VEN.route(),{once:true})}
-  ['#tCol','#tSea','#tEnc','#tBin','#tVen','#tAcc'].forEach(t=>{if(t===ct)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
+  ['#tHome','#tCol','#tSea','#tEnc','#tBin','#tVen','#tCal','#tAcc'].forEach(t=>{if(t===ct)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
   if(v!=='enc'&&addMode)endAdd();
   if(v!=='senc'&&addModeS)endSAdd();
   if(v==='enc'){
@@ -1225,6 +1270,7 @@ async function route(){
     if(!EI){try{await loadIndex();est('');home()}catch(e){est("L'encyclopédie n'a pas pu être chargée.")}}
     else encHook();
   }
+  if(v==='home'){if(window.HOME)window.HOME.route();else window.addEventListener('home-ready',()=>window.HOME.route(),{once:true})}
   if(v==='sor'){if(window.SOR)window.SOR.route();else window.addEventListener('sor-ready',()=>window.SOR.route(),{once:true})}
   if(v==='acc'){if(window.ACC)window.ACC.route();else window.addEventListener('acc-ready',()=>window.ACC.route(),{once:true})}
   if(v==='bin'){if(window.BIN)window.BIN.route();else window.addEventListener('bin-ready',()=>window.BIN.route(),{once:true})}
@@ -1247,7 +1293,7 @@ window.addEventListener('hashchange',route);
 /* menu « Plus » : se ferme au clic sur un choix ou à côté */
 document.addEventListener('click',e=>{document.querySelectorAll('details.menu[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.menu-pop button'))d.open=false})});
 const ico=n=>'<svg class="ico" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
-window.APP={ico,loadIndex,loadBloc,loadSearch,SETS,PH,esc,eur,num,arr,fdate,offImg,cmLink,norm,shrink,get assets(){return assets},get EI(){return EI},get cards(){return cards}};
+window.APP={ico,loadIndex,loadBloc,loadSearch,SETS,PH,esc,eur,num,arr,fdate,offImg,cmLink,norm,shrink,get assets(){return assets},get EI(){return EI},get cards(){return cards},get summary(){return SUM}};
 route();
 }
 </script>
@@ -1256,5 +1302,6 @@ route();
 <script type="module" src="vendre.js"></script>
 <script type="module" src="compte.js"></script>
 <script type="module" src="sorties.js"></script>
+<script type="module" src="accueil.js"></script>
 </body>
 </html>

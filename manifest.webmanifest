@@ -3,7 +3,7 @@
   "short_name": "Ma collection",
   "description": "Collection de cartes et de produits scellés Pokémon, avec encyclopédie et cotes Cardmarket mises à jour chaque jour.",
   "lang": "fr",
-  "start_url": "./#collection",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#060714",

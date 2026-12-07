@@ -93,5 +93,5 @@ document.addEventListener('click', e => {
   e.preventDefault(); region = a.dataset.reg; localStorage.setItem('sorties-region', region); draw();
 });
 
-window.SOR = { route: draw };
+window.SOR = { route: draw, data: () => load().then(() => data), fmt, until, dayOf };
 window.dispatchEvent(new Event('sor-ready'));
