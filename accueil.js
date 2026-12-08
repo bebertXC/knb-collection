@@ -54,7 +54,7 @@ function draw() {
     tile('#encyclopedie', 'book', 'Encyclopédie', 'Toutes les cartes et le scellé français, cotés chaque jour.', 'Plus de 20 000 cartes', false, '#34d399') +
     tile('#vendre', 'tag', 'Vendre', 'Scanne une carte : prix conseillé et annonce Vinted prête à copier.',
       nA == null ? 'Compte requis' : '<b>' + esc(plural(nA, 'annonce', 'annonces')) + '</b> en cours', true) +
-    tile('#classeurs', 'folder', 'Mes classeurs', 'Tes master sets : progression et ce qu\'il te reste à payer.', u ? 'Ouvrir mes classeurs' : 'Compte requis', true) +
+    tile('#classeurs', 'folder', 'Mes classeurs', 'Tes master sets : progression et ce qu\'il te reste à payer.', u ? 'Ouvrir mes classeurs' : 'Compte requis', false, '#34d399') +
     tile('#calendrier', 'cal', 'Calendrier des sorties', 'Les prochaines séries en France, en anglais et au Japon.', 'Annonces et fuites', false, '#34d399') +
     tile('#boutique', 'shop', 'Boutique', 'Des boutiques partenaires de confiance pour compléter ta collection : cartes à l\x27unité, scellé et accessoires.', 'Voir les partenaires', false, '#34d399', 'wide') +
     '</div>' +
