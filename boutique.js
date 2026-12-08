@@ -1,0 +1,75 @@
+// Page « Boutique » : boutiques partenaires (liens vers leurs sites), lues dans data/boutique.json.
+// Pour ajouter un partenaire : copier une fiche dans data/boutique.json, la remplir et retirer "exemple": true.
+const A = () => window.APP;
+const $ = s => document.querySelector(s);
+const root = () => $('#shop');
+const esc = s => A().esc(s);
+const I = n => A().ico(n);
+
+let data = null, loading = null;
+function load() {
+  if (!loading) loading = fetch('data/boutique.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(d => { data = d; }).catch(() => { data = { partenaires: [] }; loading = null; });
+  return loading;
+}
+
+const okUrl = u => /^https?:\/\//i.test(u || '');
+const ini = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('');
+// Liens partenaires : marqués « sponsored » ; le site partenaire voit que la visite vient de KNB Collection
+const out = (url, cls, label, ex) => ex || !okUrl(url)
+  ? '<span class="' + cls + ' off" title="Exemple : le lien sera celui du partenaire">' + label + '</span>'
+  : '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="sponsored noopener">' + label + '</a>';
+
+function product(p, ex) {
+  const img = okUrl(p.img) ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : I('box');
+  const inner = '<span class="shp-pi">' + img + '</span><span class="shp-pn">' + esc(p.nom || '') + '</span>' + (p.prix ? '<b>' + esc(p.prix) + '</b>' : '');
+  return ex || !okUrl(p.url) ? '<span class="shp-p">' + inner + '</span>'
+    : '<a class="shp-p" href="' + esc(p.url) + '" target="_blank" rel="sponsored noopener">' + inner + '</a>';
+}
+
+function partner(s) {
+  const ex = !!s.exemple;
+  return '<article class="shp' + (ex ? ' ex' : '') + '">' +
+    '<div class="shp-h"><span class="shp-logo">' + (okUrl(s.logo) ? '<img src="' + esc(s.logo) + '" alt="">' : esc(ini(s.nom))) + '</span>' +
+    '<div class="shp-t"><h3>' + esc(s.nom) + '</h3><span class="badge' + (ex ? '' : ' ok') + '">' + (ex ? 'Exemple' : 'Partenaire') + '</span></div></div>' +
+    (s.accroche ? '<p class="shp-a">' + esc(s.accroche) + '</p>' : '') +
+    (s.categories && s.categories.length ? '<div class="shp-cat">' + s.categories.map(c => '<span>' + esc(c) + '</span>').join('') + '</div>' : '') +
+    (s.code || s.remise ? '<div class="shp-deal">' + I('tag') + '<span>' + esc(s.remise || 'Code promo') + '</span>' +
+      (s.code ? '<button type="button" class="shp-code" data-code="' + esc(s.code) + '" title="Copier le code">' + esc(s.code) + '</button>' : '') + '</div>' : '') +
+    (s.produits && s.produits.length ? '<div class="shp-ps">' + s.produits.slice(0, 4).map(p => product(p, ex)).join('') + '</div>' : '') +
+    out(s.site, 'btn primary shp-go', 'Voir la boutique' + I('arrow'), ex) +
+    '</article>';
+}
+
+function draw() {
+  if ($('#vShop').hidden) return;
+  const r = root();
+  if (!data) { r.innerHTML = '<p class="stl">Chargement…</p>'; load().then(draw); return; }
+  const list = (data.partenaires || []).filter(s => s && s.nom);
+  const real = list.filter(s => !s.exemple);
+  const contact = String(data.contact || '').trim();
+  const contactUrl = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact) ? 'mailto:' + contact + '?subject=' + encodeURIComponent('Partenariat KNB Collection') : okUrl(contact) ? contact : '';
+  r.innerHTML =
+    '<p class="shp-note">' + I('tag') + '<span><b>Liens partenaires.</b> Les boutiques ci-dessous sont des partenaires de KNB Collection : certains liens et codes peuvent nous rapporter une commission, sans aucun surcoût pour toi.</span></p>' +
+    (list.length ? (real.length ? '' : '<p class="mute shp-soon">Les premières boutiques partenaires arrivent bientôt. Voici à quoi ressembleront leurs fiches.</p>') +
+      '<div class="shp-grid">' + list.map(partner).join('') + '</div>'
+      : '<div class="panel mute">Les premières boutiques partenaires arrivent bientôt.</div>') +
+    '<section class="panel shp-join"><div><h3>' + I('box') + 'Tu es vendeur ? Deviens partenaire</h3>' +
+    '<p>Présente ta boutique à une communauté de collectionneurs Pokémon qui suivent leur collection et la cote de leurs cartes chaque jour.</p>' +
+    '<ul><li>Ta fiche avec ton logo, tes produits phares et un lien direct vers ton site</li>' +
+    '<li>Un code promo dédié pour suivre les ventes venues de KNB Collection</li>' +
+    '<li>Uniquement des boutiques sérieuses, qui vendent des produits authentiques</li></ul></div>' +
+    (contactUrl ? '<a class="btn primary" href="' + esc(contactUrl) + '"' + (contactUrl.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"') + '>Nous contacter' + I('arrow') + '</a>'
+      : '<span class="mute">Contact partenaires bientôt disponible.</span>') +
+    '</section>';
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#shop .shp-code'); if (!b) return;
+  const c = b.dataset.code;
+  try { await navigator.clipboard.writeText(c); b.textContent = 'Copié !'; } catch (x) { b.textContent = c; }
+  setTimeout(() => { b.textContent = c; }, 1600);
+});
+
+window.SHOP = { route: draw };
+window.dispatchEvent(new Event('shop-ready'));

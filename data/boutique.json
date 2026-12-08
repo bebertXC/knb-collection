@@ -1,0 +1,38 @@
+{
+  "maj": "2026-12-08",
+  "contact": "",
+  "partenaires": [
+    {
+      "id": "exemple-cartes",
+      "exemple": true,
+      "nom": "Ta boutique ici",
+      "logo": "",
+      "site": "",
+      "accroche": "Cartes à l'unité, raretés et gradées : exemple de fiche partenaire, telle qu'elle apparaîtra pour une vraie boutique.",
+      "categories": ["Cartes à l'unité", "Cartes gradées"],
+      "code": "KNB10",
+      "remise": "-10 % sur ta première commande",
+      "produits": [
+        { "nom": "Carte rare à l'unité", "prix": "24,90 €", "img": "", "url": "" },
+        { "nom": "Carte gradée PSA 10", "prix": "189,00 €", "img": "", "url": "" },
+        { "nom": "Lot de 50 cartes", "prix": "14,90 €", "img": "", "url": "" }
+      ]
+    },
+    {
+      "id": "exemple-scelle",
+      "exemple": true,
+      "nom": "Boutique partenaire",
+      "logo": "",
+      "site": "",
+      "accroche": "Displays, coffrets et accessoires : un deuxième exemple pour montrer plusieurs partenaires côte à côte.",
+      "categories": ["Scellé", "Accessoires"],
+      "code": "",
+      "remise": "Livraison offerte dès 50 €",
+      "produits": [
+        { "nom": "Display de boosters", "prix": "159,90 €", "img": "", "url": "" },
+        { "nom": "Coffret dresseur d'élite", "prix": "54,90 €", "img": "", "url": "" },
+        { "nom": "Classeur 9 cases", "prix": "29,90 €", "img": "", "url": "" }
+      ]
+    }
+  ]
+}

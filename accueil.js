@@ -16,8 +16,8 @@ function annonces() {
 }
 
 // lock = section VIP (style holographique) ; sinon col = couleur de la vignette
-function tile(href, ic, title, text, foot, lock, col) {
-  return '<a class="home-tile' + (lock ? ' vip' : '') + '" href="' + href + '"' + (!lock && col ? ' style="--c:' + col + '"' : '') + '><span class="home-ic">' + I(ic) + '</span>' +
+function tile(href, ic, title, text, foot, lock, col, cls) {
+  return '<a class="home-tile' + (lock ? ' vip' : '') + (cls ? ' ' + cls : '') + '" href="' + href + '"' + (!lock && col ? ' style="--c:' + col + '"' : '') + '><span class="home-ic">' + I(ic) + '</span>' +
     '<h3>' + esc(title) + (lock ? '<span class="badge vip">VIP</span>' : '') + '</h3><p>' + esc(text) + '</p>' +
     '<small><span>' + foot + '</span>' + I('arrow') + '</small></a>';
 }
@@ -56,6 +56,7 @@ function draw() {
       nA == null ? 'Compte requis' : '<b>' + esc(plural(nA, 'annonce', 'annonces')) + '</b> en cours', true) +
     tile('#classeurs', 'folder', 'Mes classeurs', 'Tes master sets : progression et ce qu\'il te reste à payer.', u ? 'Ouvrir mes classeurs' : 'Compte requis', true) +
     tile('#calendrier', 'cal', 'Calendrier des sorties', 'Les prochaines séries en France, en anglais et au Japon.', 'Annonces et fuites', false, '#34d399') +
+    tile('#boutique', 'shop', 'Boutique', 'Des boutiques partenaires de confiance pour compléter ta collection : cartes à l\x27unité, scellé et accessoires.', 'Voir les partenaires', false, '#34d399', 'wide') +
     '</div>' +
 
     '<h2 class="section-t">' + I('cal') + 'Prochaines sorties</h2>' + calendar();
