@@ -21,12 +21,13 @@ const out = (url, cls, label, ex, rel = 'sponsored noopener') => ex || !okUrl(ur
   : '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + label + '</a>';
 
 // Image : lien direct, ou image officielle TCGdex (adresse de base, la taille est ajoutée ici)
-const pic = u => A().offImg(u) || (okUrl(u) ? u : '');
+const local = u => /^img\/[\w\/.-]+$/.test(u || '');
+const pic = u => A().offImg(u) || (okUrl(u) || local(u) ? u : '');
 function product(p, ex, rel) {
   const imgs = (Array.isArray(p.imgs) ? p.imgs : [p.img]).map(pic).filter(Boolean).slice(0, 3);
   const img = imgs.length > 1
     ? '<span class="shp-fan n' + imgs.length + '">' + imgs.map(u => '<img src="' + esc(u) + '" alt="" loading="lazy">').join('') + '</span>'
-    : imgs.length ? '<img src="' + esc(imgs[0]) + '" alt="" loading="lazy">' : I('box');
+    : imgs.length ? '<img' + (A().offImg(p.img) ? '' : ' class="ph"') + ' src="' + esc(imgs[0]) + '" alt="" loading="lazy">' : I('box');
   const inner = '<span class="shp-pi">' + img + '</span><span class="shp-pn">' + esc(p.nom || '') + '</span>' + (p.prix ? '<b>' + esc(p.prix) + '</b>' : '');
   return ex || !okUrl(p.url) ? '<span class="shp-p">' + inner + '</span>'
     : '<a class="shp-p" href="' + esc(p.url) + '" target="_blank" rel="' + rel + '" title="' + esc(p.nom || '') + '">' + inner + '</a>';
