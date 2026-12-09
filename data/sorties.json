@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07",
+ "updated": "2026-12-09",
  "items": [
   {
    "id": "saint-valentin-2027",
@@ -8,12 +8,48 @@
    "nom_jp": "",
    "code": "",
    "type": "coffret",
-   "resume": "Coffret spécial Saint-Valentin listé par des boutiques ; pas encore annoncé par Pokémon France, et les dates relevées varient (15 ou 27 janvier).",
-   "fr": { "date": "2027-01", "statut": "fuite" },
-   "en": { "date": "2027-01", "statut": "fuite" },
+   "resume": "Coffret spécial Saint-Valentin avec des mini-boosters, listé par les boutiques et les sites spécialisés. Pas encore annoncé par Pokémon France ; une source donne le 27 janvier au lieu du 15.",
+   "fr": { "date": "2027-01-15", "statut": "fuite" },
+   "en": { "date": "2027-01-15", "statut": "fuite" },
    "jp": { "date": "", "statut": "estimé" },
    "sources": [
+    { "titre": "Pokécardex – calendrier FR 2027", "url": "https://www.pokecardex.com/forums/viewtopic.php?t=50526" },
+    { "titre": "Pokelite – calendrier 2027", "url": "https://www.pokelite.fr/calendrier-de-sortie-du-jcc-pokemon-2027/" },
     { "titre": "Cardzia – calendrier déc. 2026 à mars 2027", "url": "https://blog.cardzia.fr/calendrier-sorties-pokemon/" }
+   ]
+  },
+  {
+   "id": "journee-pokemon-2027",
+   "nom_fr": "Collection Journée Pokémon 2027",
+   "nom_en": "Pokémon Day 2027 Collection",
+   "nom_jp": "",
+   "code": "",
+   "type": "coffret",
+   "resume": "Petit coffret pour la Journée Pokémon (27 février) avec une carte promo Pikachu holo tamponnée et des boosters. Annoncé à 14,99 $ aux États-Unis ; la date française n'est pas encore officielle.",
+   "fr": { "date": "2027-01-29", "statut": "estimé" },
+   "en": { "date": "2027-01-29", "statut": "officiel" },
+   "jp": { "date": "", "statut": "estimé" },
+   "sources": [
+    { "titre": "PokeGuardian", "url": "https://www.pokeguardian.com/3447074_pokemon-day-2027-collection-revealed" },
+    { "titre": "ICv2", "url": "https://icv2.com/articles/news/view/63870/pokemon-day-2027-collection-hits-preorder" },
+    { "titre": "Palais des Goodies", "url": "https://www.palais-des-goodies.fr/blog/pokemon/jcc-pokemon-coffret-pokemon-day-2027-pikachu.html" }
+   ]
+  },
+  {
+   "id": "mega-rayquaza-tournoi-premium",
+   "nom_fr": "Collection Tournoi Premium Méga-Rayquaza-ex",
+   "nom_en": "Mega Rayquaza ex Premium Tournament Collection",
+   "nom_jp": "",
+   "code": "",
+   "type": "coffret",
+   "resume": "Coffret joueur : 8 boosters, 65 protège-cartes et une boîte à deck Dragon Shield, une pièce, la promo Méga-Rayquaza-ex et une carte Rayquaza full art issue du set japonais. 49,99 $ aux États-Unis. En France, les dates relevées varient (31 janvier ou 12 février).",
+   "fr": { "date": "2027-02-12", "statut": "fuite" },
+   "en": { "date": "2027-02-12", "statut": "officiel" },
+   "jp": { "date": "", "statut": "estimé" },
+   "sources": [
+    { "titre": "Pokémon.com – fiche produit", "url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/mega-rayquaza-ex-premium-tournament-collection" },
+    { "titre": "Wargamer", "url": "https://www.wargamer.com/pokemon-trading-card-game/mega-rayquaza-premium-tournament-collection" },
+    { "titre": "Pokelite – calendrier 2027", "url": "https://www.pokelite.fr/calendrier-de-sortie-du-jcc-pokemon-2027/" }
    ]
   },
   {
@@ -23,7 +59,7 @@
    "nom_jp": "Aura Seeker",
    "code": "ME07",
    "type": "extension",
-   "resume": "Plus de 110 cartes menées par Méga-Lucario Z-ex : 5 Méga-Évolution ex, 11 illustrations rares et 6 illustrations spéciales rares. Avant-premières du 23 au 31 janvier ; désormais les extensions sortent le samedi.",
+   "resume": "Plus de 110 cartes menées par Méga-Lucario Z-ex : 5 Méga-Évolution ex, 11 illustrations rares et 6 illustrations spéciales rares. Avant-premières du 23 au 31 janvier ; désormais les extensions sortent le samedi. Produits : display, coffret Dresseur d'élite (9 boosters + promo Riolu) et, d'après les boutiques, un coffret Build & Battle vers le 20 février.",
    "fr": { "date": "2027-02-06", "statut": "officiel" },
    "en": { "date": "2027-02-06", "statut": "officiel" },
    "jp": { "date": "2026-11-27", "statut": "officiel" },
@@ -56,12 +92,14 @@
    "nom_jp": "Magma Heartbeat / Lightning Impact / Aurora Ripples",
    "code": "",
    "type": "extension",
-   "resume": "Trois sets japonais « ex★ » annoncés pour le même jour. La date n'est pas confirmée par toutes les sources.",
+   "resume": "Début de la nouvelle série « ex★ » au Japon : trois sets de 66 cartes chacun (198 au total avant les rares secrètes), un par chien légendaire de Johto (Entei, Raikou, Suicune), sortis le même jour. En Occident, ils devraient être réunis en une seule extension ; Pokelite l'estime entre juin et août 2027.",
    "fr": { "date": "", "statut": "estimé" },
    "en": { "date": "", "statut": "estimé" },
    "jp": { "date": "2027-05-21", "statut": "fuite" },
    "sources": [
     { "titre": "ScreenRant", "url": "https://screenrant.com/pokemon-tcg-new-sets-releasing-may-2027/" },
+    { "titre": "PokeBeach – taille des sets ex★", "url": "https://www.pokebeach.com/2026/11/pokemon-ex%E2%98%85-series-set-sizes-revealed-a-return-to-huge-sets" },
+    { "titre": "Pokelite – nouveautés 2027", "url": "https://www.pokelite.fr/nouveautes-jcc-pokemon-2027-series-ex%E2%98%86-dates-et-previsions/" },
     { "titre": "Bill's Archive – calendrier", "url": "https://billsarchive.com/calendar.html" }
    ]
   }
