@@ -1,0 +1,39 @@
+name: Images des cartes One Piece
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # chaque jour apres la mise a jour : seules les nouvelles cartes sont copiees
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mise-a-jour
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer l'outil d'images
+        run: npm install --no-save --no-package-lock --silent sharp
+      - name: Copier les nouvelles images
+        run: node tools/op-images.mjs
+      - name: Publier si quelque chose a change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A img/op
+          if git diff --cached --quiet; then
+            echo "Rien de nouveau."
+          else
+            git commit -m "Images One Piece du $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi

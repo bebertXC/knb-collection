@@ -874,9 +874,10 @@ const img=id=>id?(PH.get(id)||''):'';
 /* Jeu affiché : chaque jeu a ses propres données (data/ pour Pokémon, data/op/ pour One Piece) */
 const GAME=window.GAME==='op'?'op':'pk',OP=GAME==='op',DP=OP?'data/op/':'data/',CMG=OP?'OnePiece':'Pokemon';
 const inGame=c=>(c&&c.game==='op'?'op':'pk')===GAME;
-/* images officielles TCGdex (taille ajoutée ici). Les images One Piece de Bandai ne peuvent pas
-   être affichées sur un autre site (en-tête Cross-Origin-Resource-Policy) : on propose un lien. */
+/* images officielles : TCGdex (taille ajoutée ici), ou copie locale des images One Piece
+   (img/op/, faite chaque nuit par tools/op-images.mjs, car Bandai bloque l'affichage sur un autre site) */
 const offImg=(u,q)=>{u=String(u||'');
+  const o=u.match(/^https:\/\/fr\.onepiece-cardgame\.com\/images\/cardlist\/card\/([A-Za-z0-9_-]+)\.(webp|png|jpg)$/);if(o)return 'img/op/'+o[1]+'.webp';
   if(/^https:\/\/assets\.tcgdex\.net\/[A-Za-z0-9\/._-]+$/.test(u))return u+'/'+(q||'low')+'.webp';
   return ''};
 const opImg=u=>/^https:\/\/fr\.onepiece-cardgame\.com\/images\/cardlist\/card\/[A-Za-z0-9_-]+\.(webp|png|jpg)$/.test(String(u||''))?String(u):'';
