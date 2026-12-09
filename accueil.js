@@ -37,7 +37,7 @@ function calendar() {
 
 function draw() {
   if (document.getElementById('vHome').hidden) return;
-  const OP = window.GAME === 'op', soon = 'Bientôt pour One Piece';
+  const OP = window.GAME === 'op';
   const s = A().summary, u = window.AUTH && window.AUTH.user, nA = annonces();
   const hi = u ? 'Salut ' + (u.displayName || u.email.split('@')[0]) + ' !' : 'Bienvenue sur KNB TCG';
   $('#home').innerHTML =
@@ -45,7 +45,7 @@ function draw() {
     '<p>Ta collection ' + (OP ? 'One Piece' : 'Pokémon') + ', les cotes Cardmarket du jour, tes ventes et les prochaines sorties, au même endroit.</p>' +
     (s && (s.nc || s.ns) ? '<div class="home-kpi"><div><span>Valeur de ta collection</span><b>' + esc(eur(s.v)) + '</b></div>' +
       '<div><span>Plus-value</span><b style="color:var(' + (s.g >= 0 ? '--pos' : '--neg') + ')">' + (s.g >= 0 ? '+' : '') + esc(eur(s.g)) + '</b></div></div>' : '') +
-    '<div class="acts-h"><a class="btn primary" href="#collection">' + I('cards') + 'Mes cartes</a>' + (OP ? '' : '<a class="btn" href="#vendre">' + I('camera') + 'Scanner une carte</a>') + '</div></section>' +
+    '<div class="acts-h"><a class="btn primary" href="#collection">' + I('cards') + 'Mes cartes</a>' + '<a class="btn" href="#vendre">' + I('camera') + 'Scanner une carte</a>' + '</div></section>' +
 
     '<h2 class="section-t">Explorer</h2><div class="home-grid">' +
     tile('#collection', 'cards', 'Mes cartes', 'Tes cartes, leur cote du jour et ta plus-value.',
@@ -54,13 +54,13 @@ function draw() {
       s ? '<b>' + esc(plural(s.ns, 'produit', 'produits')) + '</b> · ' + esc(eur(s.vs)) : 'Ajoute ton scellé', false, '#34d399') +
     tile('#encyclopedie', 'book', 'Encyclopédie', 'Toutes les cartes et le scellé français, cotés chaque jour.', OP ? 'Plus de 3 000 cartes One Piece' : 'Plus de 20 000 cartes', false, '#34d399') +
     tile('#vendre', 'tag', 'Vendre', 'Scanne une carte : prix conseillé et annonce Vinted prête à copier.',
-      OP ? soon : nA == null ? 'Compte requis' : '<b>' + esc(plural(nA, 'annonce', 'annonces')) + '</b> en cours', true) +
-    tile('#classeurs', 'folder', 'Mes classeurs', 'Tes master sets : progression et ce qu\'il te reste à payer.', OP ? soon : u ? 'Ouvrir mes classeurs' : 'Compte requis', false, '#34d399') +
-    tile('#calendrier', 'cal', 'Calendrier des sorties', 'Les prochaines séries en France, en anglais et au Japon.', OP ? soon : 'Annonces et fuites', false, '#34d399') +
+      nA == null ? 'Compte requis' : '<b>' + esc(plural(nA, 'annonce', 'annonces')) + '</b> en cours', true) +
+    tile('#classeurs', 'folder', 'Mes classeurs', 'Tes master sets : progression et ce qu\'il te reste à payer.', u ? 'Ouvrir mes classeurs' : 'Compte requis', false, '#34d399') +
+    tile('#calendrier', 'cal', 'Calendrier des sorties', OP ? 'Les prochaines sorties One Piece en France, dates officielles.' : 'Les prochaines séries en France, en anglais et au Japon.', OP ? 'Dates Bandai' : 'Annonces et fuites', false, '#34d399') +
     tile('#boutique', 'shop', 'Boutique', 'Des boutiques partenaires de confiance pour compléter ta collection : cartes à l\x27unité, scellé et accessoires.', 'Voir les partenaires', false, '#34d399', 'wide') +
     '</div>' +
 
-    (OP ? '' : '<h2 class="section-t">' + I('cal') + 'Prochaines sorties</h2>' + calendar());
+    '<h2 class="section-t">' + I('cal') + 'Prochaines sorties</h2>' + calendar();
 
   if (cal === null && window.SOR) window.SOR.data().then(d => {
     const now = new Date().toISOString().slice(0, 10), out = [];

@@ -1,4 +1,4 @@
-name: Images des cartes One Piece
+name: Images et empreintes des cartes One Piece
 
 on:
   schedule:
@@ -15,21 +15,23 @@ concurrency:
 jobs:
   images:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Installer l'outil d'images
-        run: npm install --no-save --no-package-lock --silent sharp
+        run: npm install --no-save --no-package-lock --silent @huggingface/transformers@4.3.2 sharp
       - name: Copier les nouvelles images
         run: node tools/op-images.mjs
+      - name: Empreintes des cartes One Piece (reconnaissance par l'image)
+        run: node tools/embeddings.mjs op
       - name: Publier si quelque chose a change
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A img/op
+          git add -A img/op data/op/emb
           if git diff --cached --quiet; then
             echo "Rien de nouveau."
           else

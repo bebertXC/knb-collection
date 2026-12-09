@@ -711,7 +711,7 @@ a.shp-p:hover{border-color:#34d399}
 <main id="vSor" hidden>
   <div class="wrap">
     <div class="page-head">
-      <div><h2>Calendrier des sorties</h2><p>Les prochaines sorties du JCC Pokémon en France, en anglais et au Japon : annonces officielles et fuites, avec leurs sources.</p></div>
+      <div><h2>Calendrier des sorties</h2><p id="sorIntro">Les prochaines sorties du JCC Pokémon en France, en anglais et au Japon : annonces officielles et fuites, avec leurs sources.</p></div>
     </div>
     <section id="sor" aria-live="polite"><p class="stl">Chargement…</p></section>
   </div>
@@ -1446,12 +1446,7 @@ async function route(){
   $('#vHome').hidden=v!=='home';$('#vEnc').hidden=v!=='enc';$('#vSenc').hidden=v!=='senc';$('#vSea').hidden=v!=='sea';$('#vCol').hidden=v!=='col';$('#vBin').hidden=v!=='bin';$('#vVen').hidden=v!=='ven';$('#vAcc').hidden=v!=='acc';$('#vSor').hidden=v!=='sor';$('#vShop').hidden=v!=='shop';
   document.body.dataset.view=v;
   const ct={home:'#tHome',col:'#tCol',sea:'#tSea',enc:'#tEnc',senc:'#tEnc',sor:'#tCal',shop:'#tShop',bin:'#tBin',ven:'#tVen',acc:'#tAcc'}[v];
-  /* One Piece : Vendre, Mes classeurs et le Calendrier ne gèrent encore que Pokémon */
-  if(OP&&(v==='ven'||v==='bin'||v==='sor')){
-    const box={ven:'#ven',bin:'#bin',sor:'#sor'}[v],nm={ven:'Vendre',bin:'Mes classeurs',sor:'Le calendrier des sorties'}[v];
-    $(box).innerHTML='<div class="panel gonly"><h3>'+esc(nm)+' arrive bientôt pour One Piece</h3><p>Pour l\'instant, cette page ne fonctionne qu\'avec les cartes Pokémon. Tes cartes et ton scellé One Piece sont déjà dans Mes cartes, Mon scellé et l\'Encyclopédie.</p><button type="button" class="primary" data-game="pk">Passer sur Pokémon</button></div>';
-  }
-  else if(v==='ven'){if(window.VEN)window.VEN.route();else window.addEventListener('ven-ready',()=>window.VEN.route(),{once:true})}
+  if(v==='ven'){if(window.VEN)window.VEN.route();else window.addEventListener('ven-ready',()=>window.VEN.route(),{once:true})}
   ['#tHome','#tCol','#tSea','#tEnc','#tBin','#tVen','#tCal','#tShop','#tAcc'].forEach(t=>{if(t===ct)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
   if(v!=='enc'&&addMode)endAdd();
   if(v!=='senc'&&addModeS)endSAdd();
@@ -1461,10 +1456,10 @@ async function route(){
     else encHook();
   }
   if(v==='home'){if(window.HOME)window.HOME.route();else window.addEventListener('home-ready',()=>window.HOME.route(),{once:true})}
-  if(v==='sor'&&!OP){if(window.SOR)window.SOR.route();else window.addEventListener('sor-ready',()=>window.SOR.route(),{once:true})}
+  if(v==='sor'){if(window.SOR)window.SOR.route();else window.addEventListener('sor-ready',()=>window.SOR.route(),{once:true})}
   if(v==='shop'){if(window.SHOP)window.SHOP.route();else window.addEventListener('shop-ready',()=>window.SHOP.route(),{once:true})}
   if(v==='acc'){if(window.ACC)window.ACC.route();else window.addEventListener('acc-ready',()=>window.ACC.route(),{once:true})}
-  if(v==='bin'&&!OP){if(window.BIN)window.BIN.route();else window.addEventListener('bin-ready',()=>window.BIN.route(),{once:true})}
+  if(v==='bin'){if(window.BIN)window.BIN.route();else window.addEventListener('bin-ready',()=>window.BIN.route(),{once:true})}
   if(v==='senc'){
     if(addModeS){const q=$('#sq');q.classList.add('hot');$('#vSenc').scrollIntoView({block:'start'});try{q.focus({preventScroll:true})}catch(e){}}
     if(!SP){sest('Chargement du scellé…');

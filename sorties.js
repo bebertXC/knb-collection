@@ -11,10 +11,13 @@ const TYPE = { 'extension': 'Extension', 'set spécial': 'Set spécial', 'coffre
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const MOISL = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 
-let data = null, region = localStorage.getItem('sorties-region') || 'fr', loading = null;
+// One Piece : dates françaises officielles de Bandai (data/op/sorties.json, faites par tools/onepiece.ps1)
+const OP = window.GAME === 'op';
+if (OP) { const p = document.getElementById('sorIntro'); if (p) p.textContent = 'Les prochaines sorties du One Piece Card Game en France, avec les dates officielles de Bandai.'; }
+let data = null, region = OP ? 'fr' : localStorage.getItem('sorties-region') || 'fr', loading = null;
 
 function load() {
-  if (!loading) loading = fetch('data/sorties.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); })
+  if (!loading) loading = fetch((OP ? 'data/op/' : 'data/') + 'sorties.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); })
     .then(d => { data = d; }).catch(() => { data = { items: [] }; loading = null; });
   return loading;
 }
@@ -51,7 +54,7 @@ function card(it) {
     '<div class="sor-h"><h3>' + esc(name(it)) + '</h3>' + (it.code ? '<span class="badge">' + esc(it.code) + '</span>' : '') + '<span class="badge">' + esc(TYPE[it.type] || 'Produit') + '</span></div>' +
     (alt.length ? '<p class="sor-alt">' + esc(alt.join(' · ')) + '</p>' : '') +
     (it.resume ? '<p class="sor-r">' + esc(it.resume) + '</p>' : '') +
-    '<ul class="sor-reg">' + ['fr', 'en', 'jp'].map(r => {
+    '<ul class="sor-reg">' + (OP ? ['fr'] : ['fr', 'en', 'jp']).map(r => {
       const x = it[r] || {}; const s = ST[x.statut] || ST['estimé'];
       return '<li' + (r === region ? ' class="on"' : '') + '><span class="sor-rn">' + REG[r] + '</span><b>' + esc(fmt(x.date)) + '</b>' +
         (x.date ? '<span class="badge ' + s[0] + '">' + s[1] + '</span>' : '') +
@@ -63,11 +66,11 @@ function card(it) {
 }
 
 function draw() {
-  if ($('#vSor').hidden || window.GAME === 'op') return;   // One Piece : pas encore géré
+  if ($('#vSor').hidden) return;
   const r = root();
   if (!data) { r.innerHTML = '<p class="stl">Chargement…</p>'; load().then(draw); return; }
   const items = (data.items || []).slice();
-  const seg = '<div class="sor-bar"><nav class="seg" aria-label="Région">' +
+  const seg = OP ? '<div class="sor-bar"><p class="sor-leg"><span class="badge ok">Officiel</span> date de sortie française annoncée par Bandai · <span class="badge">Estimé</span> date pas encore précisée</p></div>' : '<div class="sor-bar"><nav class="seg" aria-label="Région">' +
     [['fr', 'France'], ['en', 'Anglais'], ['jp', 'Japon'], ['all', 'Toutes']].map(([k, l]) =>
       '<a href="#sorties" data-reg="' + k + '"' + (k === region ? ' aria-current="page"' : '') + '>' + l + '</a>').join('') + '</nav>' +
     '<p class="sor-leg"><span class="badge ok">Officiel</span> annoncé par Pokémon · <span class="badge warn">Fuite</span> rumeur relayée par les médias · <span class="badge">Estimé</span> date probable</p></div>';

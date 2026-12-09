@@ -98,6 +98,7 @@ function slots(s, reverse) {
   }
   return out;
 }
+const allBinders = () => binders;
 function stats(b, sd) {
   const sl = slots(sd.s, b.reverse), own = b.owned || {};
   let tot = 0, have = 0, n = 0;
@@ -107,7 +108,7 @@ function stats(b, sd) {
 
 /* ---------- Affichage ---------- */
 function draw() {
-  if ($('#vBin').hidden || window.GAME === 'op') return;   // One Piece : pas encore géré
+  if ($('#vBin').hidden) return;
   const r = root();
   if (!CONFIG) {
     r.innerHTML = '<div class="bin-hero"><h2>Mes classeurs</h2><p>Range tes master sets, suis ta progression et sache combien il te reste à payer pour les finir.</p><p class="mute">Cet espace arrive très bientôt : la connexion n\'est pas encore activée sur le site.</p></div>';
@@ -129,12 +130,17 @@ function loginForm() {
 }
 function drawLogin() {
   root().innerHTML =
-    '<div class="bin-hero"><h2>Mes classeurs</h2><p>Connecte-toi pour ranger tes <b>master sets</b> : progression carte par carte (reverses comprises), valeur du set complet et <b>ce qu\'il te reste à payer</b> pour le finir. Tes classeurs te suivent sur tous tes appareils.</p>' +
+    '<div class="bin-hero"><h2>Mes classeurs</h2><p>Connecte-toi pour ranger tes <b>master sets</b> : progression carte par carte (' + (window.GAME === 'op' ? 'versions parallèles' : 'reverses') + ' comprises), valeur du set complet et <b>ce qu\'il te reste à payer</b> pour le finir. Tes classeurs te suivent sur tous tes appareils.</p>' +
     '<p class="mute">« Mes cartes », « Mon scellé » et l\'encyclopédie restent accessibles sans compte.</p></div>' + loginForm();
 }
 
-function drawList() {
+// Classeurs du jeu choisi : ceux dont la série existe dans l'encyclopédie de ce jeu (Pokémon ou One Piece)
+const OP = window.GAME === 'op';
+async function drawList() {
   const r = root();
+  try { await A().loadIndex(); } catch (e) { }
+  if ($('#vBin').hidden || view.binder) return;
+  const binders = allBinders().filter(b => A().SETS.has(b.setId));
   r.innerHTML =
     '<div class="bin-top"><div><h2>Mes classeurs</h2><p class="mute">Connecté : ' + esc(user.email) + '</p></div>' +
     '<div class="bin-act"><button type="button" class="primary" data-a="new">' + A().ico('plus') + 'Nouveau classeur</button><button type="button" data-auth="out">Se déconnecter</button></div></div>' +
@@ -173,7 +179,7 @@ async function drawBinder() {
     '<div class="bar" style="margin-top:10px;max-width:460px"><i style="width:' + pc.toFixed(1) + '%"></i></div><p style="margin-top:4px">' + st.n + ' / ' + st.all + ' emplacements · ' + Math.floor(pc) + ' %</p></div>' +
     '<div class="bin-act"><button type="button" data-a="rename">Renommer</button><button type="button" class="danger" data-a="del">Supprimer</button></div></div>' +
     '<div class="binstats"><div><span>Valeur du master set</span><b>' + esc(eur(st.tot)) + '</b></div><div><span>Valeur de ce que j\'ai</span><b>' + esc(eur(st.have)) + '</b></div><div class="hl"><span>Reste à payer</span><b>' + esc(eur(st.left)) + '</b><small>' + (st.all - st.n) + ' carte' + (st.all - st.n > 1 ? 's' : '') + ' manquante' + (st.all - st.n > 1 ? 's' : '') + '</small></div></div>' +
-    '<p class="mute" style="font-size:13px;margin:6px 0 0">Cotes Cardmarket toutes langues, mises à jour chaque nuit. Une reverse est comptée au prix de la carte normale.</p>' +
+    '<p class="mute" style="font-size:13px;margin:6px 0 0">Cotes Cardmarket toutes langues, mises à jour chaque nuit. ' + (OP ? 'Chaque version parallèle compte comme une carte à part.' : 'Une reverse est comptée au prix de la carte normale.') + '</p>' +
     '<div class="ftr" style="margin-top:14px"><select id="bF" aria-label="Afficher">' + opt('all', 'Toutes les cartes', view.filter) + opt('miss', 'Celles qui me manquent', view.filter) + opt('own', 'Celles que j\'ai', view.filter) + '</select>' +
     '<select id="bS" aria-label="Trier">' + opt('num', 'Ordre du set', view.sort) + opt('price', 'Plus chères d\'abord', view.sort) + '</select></div>' +
     '<p id="binMsg" class="stl" role="status">Clique sur une carte pour la cocher ou la décocher.</p>' +
@@ -181,7 +187,7 @@ async function drawBinder() {
       const has = !!own[encK(x.k)], im = A().offImg(x.c.img);
       return '<button type="button" class="slot' + (has ? ' has' : '') + (x.rev ? ' rev' : '') + '" data-k="' + esc(x.k) + '" aria-pressed="' + has + '">' +
         '<span class="sim">' + (im ? '<img loading="lazy" alt="" src="' + esc(im) + '">' : '<i>' + esc(x.c.n) + '</i>') + (x.rev ? '<em>Reverse</em>' : '') + (has ? '<u>✓</u>' : '') + '</span>' +
-        '<span class="sn">' + esc(x.c.l) + (off ? '/' + off : '') + ' · ' + esc(x.c.n) + '</span>' +
+        '<span class="sn">' + esc(x.c.l) + (off && !OP ? '/' + off : '') + ' · ' + esc(x.c.n) + '</span>' +
         '<span class="sp">' + (x.c.p ? esc(eur(x.c.p)) : '–') + '</span></button>';
     }).join('') + '</div>';
   window.scrollTo(0, keepScroll);
@@ -194,7 +200,7 @@ function dlg() {
   d.innerHTML = '<form id="bform" novalidate><div class="dh"><h2>Nouveau classeur</h2><button type="button" data-a="bx" aria-label="Fermer"><svg class="ico"><use href="#i-x"/></svg></button></div>' +
     '<div class="cbody"><label class="fl">Bloc<select id="bBloc"></select></label><label class="fl">Série<select id="bSet"></select></label>' +
     '<label class="fl">Nom du classeur<input id="bName" maxlength="80"></label>' +
-    '<label class="chk"><input type="checkbox" id="bRev" checked> Master set : inclure les versions reverse</label>' +
+    (OP ? '<input type="checkbox" id="bRev" hidden>' : '<label class="chk"><input type="checkbox" id="bRev" checked> Master set : inclure les versions reverse</label>') +
     '<p id="bErr" class="auth-msg" role="alert"></p></div>' +
     '<div class="df"><span></span><button type="submit" class="primary" id="bOk">Créer le classeur</button></div></form>';
   document.body.appendChild(d);

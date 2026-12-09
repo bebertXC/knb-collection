@@ -5,6 +5,8 @@
 import { award, XP } from './profil.js';
 
 const A = () => window.APP;
+const OP = window.GAME === 'op';   // One Piece : numéros « OP09-118 », annonces « Carte One Piece »
+const inGame = d => (d.game === 'op') === OP;
 const $ = s => document.querySelector(s);
 const root = () => $('#ven');
 const esc = s => A().esc(s);
@@ -134,8 +136,8 @@ function prep(cv, mode) {
 }
 
 // photo recadrée par le viseur : on connaît la place du nom et du numéro sur la carte
-const Z_CROP = { num0: [.92, 1, 0, .5], numN: [.935, .985, 0, .45], num1: [.9, 1, .5, 1], name: [.02, .14, .05, .8], all: [0, 1] };
-const Z_FREE = { num0: [.84, 1, 0, .55], numN: [.86, 1, 0, .5], num1: [.8, 1, .45, 1], name: [0, .22], all: [0, 1] };
+const Z_CROP = { num0: [.92, 1, 0, .5], numN: [.935, .985, 0, .45], num1: [.9, 1, .5, 1], name: [.02, .14, .05, .8], opnum: [.92, 1, .55, 1], opname: [.85, .94, .12, .88], all: [0, 1] };
+const Z_FREE = { num0: [.84, 1, 0, .55], numN: [.86, 1, 0, .5], num1: [.8, 1, .45, 1], name: [0, .22], opnum: [.82, 1, .5, 1], opname: [.75, .95, .05, .95], all: [0, 1] };
 function invert(cv) {
   const x = cv.getContext('2d', { willReadFrequently: true }), im = x.getImageData(0, 0, cv.width, cv.height), d = im.data;
   for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = 255 - d[i];
@@ -152,21 +154,28 @@ const PASSES = [
   [['num1', 'local', '11', 1000], ['all', 'clair', '3', 1400]],
   [['num0', 'net', '11', 1000], ['num0', 'local', '11', 1400, true], ['name', 'local', '6', 1400]]
 ];
-const sure = res => { const a = res[0], b = res[1]; return a && a[1] >= 14 && (!b || a[1] - b[1] >= 4); };
+// (One Piece : les versions parallèles ont le même nom et le même numéro ; l'image les départage)
+const sure = res => { const a = res[0], b = res[1]; return a && a[1] >= 14 && (!b || a[1] - b[1] >= 4 || (OP && b[0].l === a[0].l)); };
+// One Piece : numéro en bas à droite, nom en bas au centre
+const PASSES_OP = [
+  [['opnum', 'local', '11', 1000], ['opname', 'clair', '6', 1400]],
+  [['opnum', 'net', '11', 1000], ['all', 'clair', '3', 1400]],
+  [['opnum', 'local', '11', 1400, true], ['opname', 'local', '6', 1400]]
+];
 // step(message, cartes trouvées jusqu'ici) est appelé après chaque essai ;
 // enough(résultats) permet d'arrêter plus tôt (ex. : la lecture confirme la reconnaissance par l'image)
 async function readAndFind(blob, cropped, step, enough) {
   const w = await getWorker();
   const bm = await createImageBitmap(blob);
-  const Z = cropped ? Z_CROP : Z_FREE;
+  const Z = cropped ? Z_CROP : Z_FREE, PP = OP ? PASSES_OP : PASSES;
   let text = '', res = [];
-  for (let i = 0; i < PASSES.length; i++) {
-    for (const [k, mode, psm, W, inv] of PASSES[i]) {
+  for (let i = 0; i < PP.length; i++) {
+    for (const [k, mode, psm, W, inv] of PP[i]) {
       try { let cv = prep(await zone(bm, Z[k], W), mode); if (inv) cv = invert(cv); text += '\n' + await ocr(w, cv, psm); } catch (e) { }
     }
     res = await findScored(text);
-    if (sure(res) || (enough && enough(res)) || i === PASSES.length - 1) break;
-    step && await step('Lecture de la carte… essai ' + (i + 2) + '/' + PASSES.length, res.map(x => x[0]));
+    if (sure(res) || (enough && enough(res)) || i === PP.length - 1) break;
+    step && await step('Lecture de la carte… essai ' + (i + 2) + '/' + PP.length, res.map(x => x[0]));
   }
   try { await w.setParameters({ tessedit_pageseg_mode: '3' }); } catch (e) { }
   return { text, rows: res.map(x => x[0]), scored: res };
@@ -185,6 +194,7 @@ function splitNo(s) {
   return isNaN(n) ? null : { p: m[1], n };
 }
 function numbersIn(text) {
+  if (OP) return opCodes(text).map(c => ({ code: c }));
   // "TG" est souvent lu T1G, 1G, IG, T6… sur les petits caractères blancs des cartes TG
   const T = String(text).toUpperCase().replace(/(?:T1G|T1|1G|IG|T6|7G)(?=\s?[0-9O][0-9OILTA])/g, 'TG');
   const out = [];
@@ -203,6 +213,14 @@ function numbersIn(text) {
     const a = splitNo(m[1] + m[2]); if (a) out.push({ p: a.p, n: a.n, off: 0 });
   }
   return out;
+}
+// One Piece : « OP09-118 », « ST15-001 », « EB02-017 », « P-027 » (tirets et zéros souvent mal lus)
+function opCodes(text) {
+  const T = String(text).toUpperCase().replace(/[–—_~]/g, '-'), out = new Set();
+  const D = s => s.replace(/O/g, '0').replace(/[IL]/g, '1');
+  for (const m of T.matchAll(/\b(OP|0P|ST|EB|PRB)\s?([0-9OIL]{2})\s?[-.]?\s?([0-9OIL]{3})\b/g)) out.add((m[1] === '0P' ? 'OP' : m[1]) + D(m[2]) + '-' + D(m[3]));
+  for (const m of T.matchAll(/\bP\s?-\s?([0-9OIL]{3})\b/g)) out.add('P-' + D(m[1]));
+  return [...out];
 }
 function lev1(a, b) { // distance d'édition <= 1 ?
   if (a === b) return true;
@@ -238,7 +256,8 @@ async function findScored(text) {
       const w = nm.split(' ').filter(x => x.length >= 4);
       if (w.length) { const h = w.reduce((a, x) => a + hit(x), 0) / w.length; if (h >= .8) s += 4 * h; }
     }
-    if (nums.length) {
+    if (OP) { if (nums.some(x => x.code === r.l)) s += 10; }
+    else if (nums.length) {
       const k = splitNo(r.l);
       if (k) {
         const m = A().SETS.get(r.s), off = m ? num(m.s.official) : 0;
@@ -261,6 +280,11 @@ async function findScored(text) {
 async function findCards(text) { return (await findScored(text)).map(x => x[0]); }
 function manualSearch(q) {
   return A().loadSearch().then(rs => {
+    if (OP) {
+      const codes = opCodes(q), words = N(String(q).replace(/\b(OP|ST|EB|PRB|P)\s?\d{0,2}\s?-?\s?\d{3}\b/gi, '')).split(' ').filter(Boolean);
+      if (!codes.length && !words.length) return [];
+      return rs.filter(r => (!codes.length || codes.includes(r.l)) && words.every(w => r.k.includes(w))).slice(0, 40);
+    }
     const m = String(q).toUpperCase().match(/\b([A-Z]{0,4}\d{1,3})\s*(?:\/\s*[A-Z]{0,4}(\d{2,3}))?\b/);
     const no = m ? splitNo(m[1]) : null;
     const words = N(String(q).replace(/\b[A-Za-z]{0,4}\d{1,3}\s*(\/\s*[A-Za-z]{0,4}\d+)?\b/g, '')).split(' ').filter(Boolean);
@@ -306,9 +330,10 @@ function texts(d) {
   const e = (ETATS.find(x => x[0] === d.etat) || ETATS[1])[1];
   const no = fno(d.l, d.off);
   const variante = d.variante && d.variante !== 'Normale' ? ' ' + d.variante : '';
-  const title = ('Carte Pokémon ' + d.n + ' ' + no + variante + ' – ' + d.set + ' – FR').slice(0, 100);
+  const G = OP ? 'One Piece' : 'Pokémon';
+  const title = ('Carte ' + G + ' ' + d.n + ' ' + no + variante + ' – ' + d.set + ' – FR').slice(0, 100);
   const lines = [
-    'Carte Pokémon ' + d.n + ' – ' + d.set + (d.bloc ? ' (' + d.bloc + ')' : ''),
+    'Carte ' + G + ' ' + d.n + ' – ' + d.set + (d.bloc ? ' (' + d.bloc + ')' : ''),
     '',
     '• Numéro : ' + no,
     d.r ? '• Rareté : ' + d.r : null,
@@ -319,7 +344,7 @@ function texts(d) {
     '',
     ship(),
     '',
-    [tag('pokemon'), tag('carte pokemon'), tag(d.n), tag(d.set), '#tcg'].join(' ')
+    (OP ? [tag('onepiece'), tag('one piece card game'), tag(d.n), '#tcg'] : [tag('pokemon'), tag('carte pokemon'), tag(d.n), tag(d.set), '#tcg']).join(' ')
   ];
   return { title, desc: lines.filter(x => x !== null).join('\n').trim() };
 }
@@ -338,7 +363,6 @@ function gate() {
   return false;
 }
 function draw() {
-  if (window.GAME === 'op') return;   // One Piece : pas encore géré
   if (!gate()) return;
   if (view.mode === 'edit') return drawEdit();
   if (view.mode === 'scan') return drawScan();
@@ -346,7 +370,7 @@ function draw() {
 }
 function drawList() {
   const st = { pret: 'Prête', pub: 'Publiée', vendu: 'Vendue' };
-  const list = drafts.slice().sort((a, b) => b.created - a.created);
+  const list = drafts.filter(inGame).sort((a, b) => b.created - a.created);
   const tot = list.filter(d => d.statut !== 'vendu').reduce((s, d) => s + num(d.prix), 0);
   root().innerHTML =
     '<div class="page-head"><div><h2>Vendre</h2><p>Scanne une carte : l\'app la reconnaît, propose un prix et prépare l\'annonce Vinted (titre, description, prix), prête à copier.</p></div>' +
@@ -377,8 +401,8 @@ function drawScan() {
         '<b>' + esc(x.n) + '</b><small>' + esc(x.setName) + ' · ' + esc(fno(x.l, x.off)) + '</small>' +
         '<small>' + (x.p ? 'Cote ' + esc(eur(x.p)) : 'Pas de cote') + '</small></button>').join('') + '</div>';
   } else if (s.done) h += '<p>' + (s.fromText ? 'Je n\'ai pas réussi à lire la carte. Cherche-la par son nom et son numéro :' : 'Aucune carte trouvée.') + '</p>';
-  h += '<form id="vsf" class="ven-sf"><input id="vsq" placeholder="Ex. : Dracaufeu 4/102" autocomplete="off" value="' + esc(s.q || '') + '"><button class="primary">' + I('search') + 'Chercher</button></form>' +
-    '<p class="mute">Astuce : le numéro est en bas de la carte (ex. 025/165).</p>';
+  h += '<form id="vsf" class="ven-sf"><input id="vsq" placeholder="' + (OP ? 'Ex. : Luffy OP09-118' : 'Ex. : Dracaufeu 4/102') + '" autocomplete="off" value="' + esc(s.q || '') + '"><button class="primary">' + I('search') + 'Chercher</button></form>' +
+    '<p class="mute">' + (OP ? 'Astuce : le numéro est en bas à droite de la carte (ex. OP09-118).' : 'Astuce : le numéro est en bas de la carte (ex. 025/165).') + '</p>';
   root().innerHTML = h;
 }
 async function candsFrom(rows) {
@@ -386,7 +410,7 @@ async function candsFrom(rows) {
   for (const r of rows.slice(0, 12)) {
     try {
       const f = await cardFull(r); if (!f) continue;
-      out.push({ r, img: cardImg(f.c), n: f.c.n, l: f.c.l, off: f.set.official || '', setName: f.set.name, p: f.c.p || 0 });
+      out.push({ r, img: cardImg(f.c), n: f.c.n, l: f.c.l, off: OP ? '' : f.set.official || '', setName: f.set.name, p: f.c.p || 0 });
     } catch (e) { }
   }
   return out;
@@ -512,14 +536,15 @@ async function pick(i) {
   const c = f.c;
   let photo = '';
   if (scan.blob) { try { photo = (await A().assets.upload(scan.blob)).id; } catch (e) { } }
-  const vs = String(c.v || '').split(',').map(s => s.trim()).filter(Boolean);
+  const vs = OP ? [] : String(c.v || '').split(',').map(s => s.trim()).filter(Boolean);
   const d = {
     id: 'v' + Date.now().toString(36), created: Date.now(), statut: 'pret',
-    tcg: c.i, n: c.n, l: c.l, off: f.set.official || '', set: f.set.name, bloc: f.bloc.name, r: c.r || '',
+    tcg: c.i, n: c.n, l: c.l, off: OP ? '' : f.set.official || '', set: f.set.name, bloc: f.bloc.name, r: c.r || '',
     vs, variante: vs.length === 1 ? vs[0] : (vs.includes('Normale') ? 'Normale' : vs[0] || ''),
     img: c.img || '', cm: c.cm || 0, cote: c.p || c.p30 || 0, cote30: c.p30 || 0, low: c.pl || 0,
     etat: 'nm', note: '', photo
   };
+  if (OP) { d.game = 'op'; if (/parallèle/.test(d.r)) d.variante = 'Parallèle'; }
   d.prix = suggest(d);
   award(me(), gain(d, 'c'));
   drafts.push(d); save();

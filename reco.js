@@ -2,6 +2,7 @@
 // Le modèle (DINOv2-small) calcule l'empreinte de la photo, puis on cherche les cartes
 // dont l'empreinte (data/emb, calculée par tools/embeddings.mjs) est la plus proche.
 const TF = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+const EMB = window.GAME === 'op' ? 'data/op/emb/' : 'data/emb/';   // empreintes du jeu choisi
 const S = 224, MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 
 let ready = null;   // Promise<{ T, model, dim, ids:string[], vecs:Int8Array, norms:Float32Array }>
@@ -9,12 +10,12 @@ let ready = null;   // Promise<{ T, model, dim, ids:string[], vecs:Int8Array, no
 function load(progress) {
   if (ready) return ready;
   ready = (async () => {
-    const idx = await fetch('data/emb/index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('index'); return r.json(); });
+    const idx = await fetch(EMB + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('index'); return r.json(); });
     const blocs = Object.entries(idx.blocs);
     progress && progress('Préparation de la reconnaissance… (la première fois, environ 40 Mo à télécharger)');
     const [T, bins] = await Promise.all([
       import(TF),
-      Promise.all(blocs.map(([id]) => fetch('data/emb/' + id + '.bin', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(id); return r.arrayBuffer(); })))
+      Promise.all(blocs.map(([id]) => fetch(EMB + id + '.bin', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(id); return r.arrayBuffer(); })))
     ]);
     const model = await T.AutoModel.from_pretrained(idx.model, { dtype: idx.dtype });
     const dim = idx.dim, ids = [];
@@ -72,4 +73,4 @@ async function match(blob, cropped, progress, top = 30) {
   return order.map(i => [R.ids[i], best[i]]);
 }
 
-window.RECO = { load, match, available: () => fetch('data/emb/index.json', { method: 'HEAD', cache: 'no-cache' }).then(r => r.ok).catch(() => false) };
+window.RECO = { load, match, available: () => fetch(EMB + 'index.json', { method: 'HEAD', cache: 'no-cache' }).then(r => r.ok).catch(() => false) };

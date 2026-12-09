@@ -10,22 +10,26 @@ import { AutoModel, Tensor } from '@huggingface/transformers';
 const MODEL = 'Xenova/dinov2-small', DTYPE = 'q8', DIM = 384, S = 224;
 const V = 1;   // à changer si le prétraitement change (force un recalcul complet)
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
-const OUT = 'data/emb';
+// « node tools/embeddings.mjs op » : cartes One Piece (images copiées dans img/op/ par op-images.mjs)
+const OP = process.argv[2] === 'op', DIR = OP ? 'data/op/' : 'data/';
+const OUT = DIR + 'emb';
 fs.mkdirSync(OUT, { recursive: true });
 
-const idx = JSON.parse(fs.readFileSync('data/index.json', 'utf8'));
+const idx = JSON.parse(fs.readFileSync(DIR + 'index.json', 'utf8'));
 let old = {};
 try { old = JSON.parse(fs.readFileSync(OUT + '/index.json', 'utf8')); } catch { }
 const reuse = old.model === MODEL && old.v === V;
 
 // même règle que cardImg() dans vendre.js
 function imgUrl(c) {
+  if (OP) { const m = String(c.img || '').match(/\/card\/([A-Za-z0-9_-]+)\.(webp|png|jpg)$/); return m ? 'img/op/' + m[1] + '.webp' : ''; }
   if (/^https:\/\/assets\.tcgdex\.net\/[A-Za-z0-9\/._-]+$/.test(c.img || '')) return c.img + '/low.webp';
   const m = String(c.i || '').match(/^(swsh\d+tg)-(TG\d+)$/);
   return m ? 'https://images.pokemontcg.io/' + m[1] + '/' + m[2] + '.png' : '';
 }
 
 async function get(url) {
+  if (!/^https:/.test(url)) return fs.existsSync(url) ? fs.readFileSync(url) : null;   // image copiée sur le site
   for (let k = 0; k < 4; k++) {
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
@@ -55,7 +59,7 @@ let done = 0, fresh = 0, missing = 0;
 const t0 = Date.now();
 
 for (const b of idx.blocs) {
-  let sets; try { sets = JSON.parse(fs.readFileSync('data/' + b.id + '.json', 'utf8')); } catch { continue; }
+  let sets; try { sets = JSON.parse(fs.readFileSync(DIR + b.id + '.json', 'utf8')); } catch { continue; }
   const cards = sets.flatMap(s => s.cards || []).filter(c => imgUrl(c));
   // ancien calcul réutilisable : même id + même url d'image
   const prev = new Map();

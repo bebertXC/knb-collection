@@ -23,7 +23,7 @@ function Dec([string]$s) {
 function Strip([string]$s) { Dec (($s -replace '<br\s*/?>', "`n") -replace '<[^>]+>', '') }
 $today = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
 $BASE = 'https://fr.onepiece-cardgame.com'
-$small = @('de', 'du', 'des', 'la', 'le', 'les', 'et', 'au', 'aux', 'sur', 'en', 'pour', 'à', 'a', 'dans', 'comme')
+$small = @('de', 'du', 'des', 'la', 'le', 'les', 'et', 'au', 'aux', 'sur', 'en', 'pour', 'à', 'a', 'dans', 'comme', 'vos', 'vous', 'nos', 'un', 'une')
 
 # Titre officiel en capitales -> « La Domination de Dieu »
 function Nice([string]$t) {
@@ -38,6 +38,7 @@ function Nice([string]$t) {
         $o = [regex]::Replace($lo, "(^|[/'\-])(\p{Ll})", { param($m) $m.Groups[1].Value + $m.Groups[2].Value.ToUpper() })
         # L'Île en début de titre, mais « Mer d'Azur » au milieu
         if ($i -gt 0 -and $o -match "^[LD]'") { $o = $o.Substring(0, 1).ToLower() + $o.Substring(1) }
+        if ($i -gt 0 -and $o -match "^[MNSTJ]'") { $o = $lo }   # « Vous m'entendez »
       }
     }
     $i++; $o
@@ -212,9 +213,9 @@ foreach ($bk in @('autres', 'decks', 'premium', 'extra', 'boosters')) {
       if (-not $first) { [void]$search.Append(",`n") }; $first = $false
       [void]$search.Append((ConvertTo-Json -InputObject $row -Compress))
     }
-    $base = @($s.cards | Where-Object { $_.b -notmatch '_' }).Count
-    $out += [pscustomobject][ordered]@{ id = $s.id; name = $s.name; code = $s.code; date = $s.date; official = $base; cards = @($s.cards) }
-    $meta += [pscustomobject][ordered]@{ id = $s.id; name = $s.name; code = $s.code; date = $s.date; official = $base; total = $s.cards.Count; n = $s.cards.Count }
+    $nBase = @($s.cards | Where-Object { $_.b -notmatch '_' }).Count
+    $out += [pscustomobject][ordered]@{ id = $s.id; name = $s.name; code = $s.code; date = $s.date; official = $nBase; cards = @($s.cards) }
+    $meta += [pscustomobject][ordered]@{ id = $s.id; name = $s.name; code = $s.code; date = $s.date; official = $nBase; total = $s.cards.Count; n = $s.cards.Count }
   }
   Write-Json "$D/$bk.json" @($out)
   $idxBlocs += [pscustomobject][ordered]@{ id = $bk; name = $BLOCS[$bk]; sets = $meta }
@@ -261,4 +262,48 @@ foreach ($p in $ns) {
 [void]$items.Append(']')
 [IO.File]::WriteAllText("$D/sealed.json", $items.ToString(), $utf8)
 "Produits scelles: $n"
+
+# ---------- 4. Calendrier des sorties (page « Produits » officielle, dates françaises) ----------
+try {
+  $ph = Get-Text "$BASE/products/"
+  $cal = New-Object System.Collections.ArrayList
+  $since = (Get-Date).ToUniversalTime().AddDays(-30).ToString('yyyy-MM-dd')
+  foreach ($part in ($ph -split '<li class="linkListColBox"')) {
+    $cm = [regex]::Match($part, '^\s*data-cat="(\w+)"'); if (-not $cm.Success -or $cm.Groups[1].Value -eq 'all') { continue }
+    $um = [regex]::Match($part, 'href="(https://fr\.onepiece-cardgame\.com/products/[\w\-]+\.html)"')
+    $tm = [regex]::Match($part, '<h4 class="linkListColTitle">([^<]*)</h4>')
+    if (-not $um.Success -or -not $tm.Success) { continue }
+    $title = Dec $tm.Groups[1].Value
+    if ($title -match '(?i)sleeve|prot[eè]ge|tapis|playmat|classeur|deck case|storage') { continue }   # accessoires
+    $dt = ''
+    $dm = [regex]::Match($part, '<time[^>]*>([^<]*)</time>')
+    if ($dm.Success) {
+      $tx = (Dec $dm.Groups[1].Value).ToUpper()
+      $d3 = [regex]::Match($tx, '(\d{1,2})\s+(\p{L}+)\.?\s+(\d{4})')
+      $d2 = [regex]::Match($tx, '^(\p{L}+)\.?\s+(\d{4})')
+      if ($d3.Success -and $MOIS[$d3.Groups[2].Value]) { $dt = '{0}-{1:D2}-{2:D2}' -f $d3.Groups[3].Value, $MOIS[$d3.Groups[2].Value], [int]$d3.Groups[1].Value }
+      elseif ($d2.Success -and $MOIS[$d2.Groups[1].Value]) { $dt = '{0}-{1:D2}' -f $d2.Groups[2].Value, $MOIS[$d2.Groups[1].Value] }
+    }
+    if ($dt -and $dt -lt $since.Substring(0, $dt.Length)) { continue }   # déjà sorti depuis plus d'un mois
+    $code = ''; $cd = [regex]::Match($title, '\[([A-Z]+-?\d+)\]'); if ($cd.Success) { $code = $cd.Groups[1].Value }
+    $nm = $title; $kind = ''
+    $km = [regex]::Match($title, '^(.*?)\s+-(.+)-\s*(\[.*\])?$')
+    if ($km.Success) {
+      $kind = (Nice $km.Groups[1].Value) -replace "de Démarrage", "de démarrage"
+      $nm = "$kind « $(Nice $km.Groups[2].Value.Trim()) »"
+    } else { $nm = (Nice ($title -replace '\s*\[[^\]]*\]\s*$', '')).Trim() }
+    $type = switch ($cm.Groups[1].Value) {
+      'boosters' { if ($title -match '(?i)extra|premium') { 'set spécial' } else { 'extension' } }
+      'decks' { 'deck' }
+      default { 'coffret' }
+    }
+    [void]$cal.Add([ordered]@{
+        id = ($um.Groups[1].Value -replace '^.*/products/', '' -replace '\.html$', '')
+        nom_fr = $nm; nom_en = ''; nom_jp = ''; code = $code; type = $type; resume = ''
+        fr = [ordered]@{ date = $dt; statut = $(if ($dt) { 'officiel' } else { 'estimé' }) }
+        sources = @([ordered]@{ titre = 'Bandai – page officielle'; url = $um.Groups[1].Value })
+      })
+  }
+  if ($cal.Count -gt 0) { Write-Json "$D/sorties.json" ([ordered]@{ updated = $today; game = 'op'; items = $cal }); "Calendrier: $($cal.Count) sorties" }
+} catch { "Calendrier non mis a jour : $($_.Exception.Message)" }
 "Termine ($today)."
