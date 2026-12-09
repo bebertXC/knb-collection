@@ -48,7 +48,17 @@ function draw() {
   const list = (data.partenaires || []).filter(s => s && s.nom);
   const real = list.filter(s => !s.exemple);
   const contact = String(data.contact || '').trim();
-  const contactUrl = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact) ? 'mailto:' + contact + '?subject=' + encodeURIComponent('Partenariat KNB Collection') : okUrl(contact) ? contact : '';
+  const mail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact) ? contact : '';
+  const sujet = 'Partenariat KNB Collection';
+  const corps = 'Bonjour,\n\nJe suis vendeur et je souhaiterais devenir partenaire de KNB Collection.\n\nNom de la boutique :\nSite internet :\nCe que je vends :\n\nMerci !';
+  // E-mail : appli de messagerie de l'appareil, Gmail dans le navigateur, ou copie de l'adresse
+  const contactBox = mail
+    ? '<div class="shp-mail"><span class="shp-addr">' + I('mail') + esc(mail) + '</span><div class="acts-h">' +
+      '<a class="btn primary" href="mailto:' + esc(mail) + '?subject=' + encodeURIComponent(sujet) + '&amp;body=' + encodeURIComponent(corps) + '">' + I('mail') + 'Envoyer un e-mail</a>' +
+      '<a class="btn" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=' + encodeURIComponent(mail) + '&amp;su=' + encodeURIComponent(sujet) + '&amp;body=' + encodeURIComponent(corps) + '" target="_blank" rel="noopener">Ouvrir dans Gmail</a>' +
+      '<button type="button" class="btn shp-copy" data-mail="' + esc(mail) + '">Copier l\'adresse</button></div></div>'
+    : okUrl(contact) ? '<a class="btn primary" href="' + esc(contact) + '" target="_blank" rel="noopener">Nous contacter' + I('arrow') + '</a>'
+    : '<span class="mute">Contact partenaires bientôt disponible.</span>';
   r.innerHTML =
     '<p class="shp-note">' + I('tag') + '<span><b>Liens partenaires.</b> Les boutiques ci-dessous sont des partenaires de KNB Collection : certains liens et codes peuvent nous rapporter une commission, sans aucun surcoût pour toi.</span></p>' +
     (list.length ? (real.length ? '' : '<p class="mute shp-soon">Les premières boutiques partenaires arrivent bientôt. Voici à quoi ressembleront leurs fiches.</p>') +
@@ -59,12 +69,16 @@ function draw() {
     '<ul><li>Ta fiche avec ton logo, tes produits phares et un lien direct vers ton site</li>' +
     '<li>Un code promo dédié pour suivre les ventes venues de KNB Collection</li>' +
     '<li>Uniquement des boutiques sérieuses, qui vendent des produits authentiques</li></ul></div>' +
-    (contactUrl ? '<a class="btn primary" href="' + esc(contactUrl) + '"' + (contactUrl.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"') + '>Nous contacter' + I('arrow') + '</a>'
-      : '<span class="mute">Contact partenaires bientôt disponible.</span>') +
-    '</section>';
+    contactBox + '</section>';
 }
 
 document.addEventListener('click', async e => {
+  const m = e.target.closest('#shop .shp-copy');
+  if (m) {
+    try { await navigator.clipboard.writeText(m.dataset.mail); m.textContent = 'Adresse copiée !'; } catch (x) { m.textContent = m.dataset.mail; }
+    setTimeout(() => { m.textContent = 'Copier l\'adresse'; }, 1800);
+    return;
+  }
   const b = e.target.closest('#shop .shp-code'); if (!b) return;
   const c = b.dataset.code;
   try { await navigator.clipboard.writeText(c); b.textContent = 'Copié !'; } catch (x) { b.textContent = c; }
