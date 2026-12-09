@@ -16,28 +16,36 @@ function load() {
 const okUrl = u => /^https?:\/\//i.test(u || '');
 const ini = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('');
 // Liens partenaires : marqués « sponsored » ; le site partenaire voit que la visite vient de KNB Collection
-const out = (url, cls, label, ex) => ex || !okUrl(url)
+const out = (url, cls, label, ex, rel = 'sponsored noopener') => ex || !okUrl(url)
   ? '<span class="' + cls + ' off" title="Exemple : le lien sera celui du partenaire">' + label + '</span>'
-  : '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="sponsored noopener">' + label + '</a>';
+  : '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + label + '</a>';
 
-function product(p, ex) {
-  const img = okUrl(p.img) ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : I('box');
+// Image : lien direct, ou image officielle TCGdex (adresse de base, la taille est ajoutée ici)
+const pic = u => A().offImg(u) || (okUrl(u) ? u : '');
+function product(p, ex, rel) {
+  const imgs = (Array.isArray(p.imgs) ? p.imgs : [p.img]).map(pic).filter(Boolean).slice(0, 3);
+  const img = imgs.length > 1
+    ? '<span class="shp-fan n' + imgs.length + '">' + imgs.map(u => '<img src="' + esc(u) + '" alt="" loading="lazy">').join('') + '</span>'
+    : imgs.length ? '<img src="' + esc(imgs[0]) + '" alt="" loading="lazy">' : I('box');
   const inner = '<span class="shp-pi">' + img + '</span><span class="shp-pn">' + esc(p.nom || '') + '</span>' + (p.prix ? '<b>' + esc(p.prix) + '</b>' : '');
   return ex || !okUrl(p.url) ? '<span class="shp-p">' + inner + '</span>'
-    : '<a class="shp-p" href="' + esc(p.url) + '" target="_blank" rel="sponsored noopener">' + inner + '</a>';
+    : '<a class="shp-p" href="' + esc(p.url) + '" target="_blank" rel="' + rel + '" title="' + esc(p.nom || '') + '">' + inner + '</a>';
 }
 
 function partner(s) {
-  const ex = !!s.exemple;
-  return '<article class="shp' + (ex ? ' ex' : '') + '">' +
+  const ex = !!s.exemple, own = !!s.perso;
+  // Boutique perso : pas de commission, donc pas de lien « sponsored »
+  const rel = own ? 'noopener' : 'sponsored noopener';
+  return '<article class="shp' + (ex ? ' ex' : '') + (own ? ' own' : '') + '">' +
     '<div class="shp-h"><span class="shp-logo">' + (okUrl(s.logo) ? '<img src="' + esc(s.logo) + '" alt="">' : esc(ini(s.nom))) + '</span>' +
-    '<div class="shp-t"><h3>' + esc(s.nom) + '</h3><span class="badge' + (ex ? '' : ' ok') + '">' + (ex ? 'Exemple' : 'Partenaire') + '</span></div></div>' +
+    '<div class="shp-t"><h3>' + esc(s.nom) + '</h3><span class="badge' + (ex ? '' : ' ok') + '">' + (ex ? 'Exemple' : own ? 'Ma boutique' : 'Partenaire') + '</span>' +
+    (s.plateforme ? '<span class="shp-plat">' + esc(s.plateforme) + '</span>' : '') + '</div></div>' +
     (s.accroche ? '<p class="shp-a">' + esc(s.accroche) + '</p>' : '') +
     (s.categories && s.categories.length ? '<div class="shp-cat">' + s.categories.map(c => '<span>' + esc(c) + '</span>').join('') + '</div>' : '') +
     (s.code || s.remise ? '<div class="shp-deal">' + I('tag') + '<span>' + esc(s.remise || 'Code promo') + '</span>' +
       (s.code ? '<button type="button" class="shp-code" data-code="' + esc(s.code) + '" title="Copier le code">' + esc(s.code) + '</button>' : '') + '</div>' : '') +
-    (s.produits && s.produits.length ? '<div class="shp-ps">' + s.produits.slice(0, 4).map(p => product(p, ex)).join('') + '</div>' : '') +
-    out(s.site, 'btn primary shp-go', 'Voir la boutique' + I('arrow'), ex) +
+    (s.produits && s.produits.length ? '<div class="shp-ps">' + s.produits.slice(0, 4).map(p => product(p, ex, rel)).join('') + '</div>' : '') +
+    out(s.site, 'btn primary shp-go', (s.bouton || 'Voir la boutique') + I('arrow'), ex, rel) +
     '</article>';
 }
 
