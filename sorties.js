@@ -63,7 +63,7 @@ function card(it) {
 }
 
 function draw() {
-  if ($('#vSor').hidden) return;
+  if ($('#vSor').hidden || window.GAME === 'op') return;   // One Piece : pas encore géré
   const r = root();
   if (!data) { r.innerHTML = '<p class="stl">Chargement…</p>'; load().then(draw); return; }
   const items = (data.items || []).slice();

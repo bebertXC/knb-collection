@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ma collection de cartes</title>
 <meta name="theme-color" content="#0b0c15">
+<script>/* jeu choisi (Pokémon par défaut, One Piece) : lu avant tout le reste */
+window.GAME='pk';try{if(localStorage.getItem('jeu')==='op')window.GAME='op'}catch(e){}
+document.documentElement.dataset.game=window.GAME;</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -83,12 +86,30 @@ button:disabled{opacity:.5;cursor:default}
 .appbar{position:sticky;top:0;z-index:50;background:rgba(11,12,21,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
 .appbar .wrap{display:flex;align-items:center;gap:20px;height:64px;max-width:1480px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--tx);flex:none}
-.brand-logo{position:relative;width:40px;height:40px;border-radius:50%;flex:none}
+.brand-logo{position:relative;display:block;width:40px;height:40px;border-radius:50%;flex:none}
 .brand-logo img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 71%);mask-image:radial-gradient(circle,#000 62%,transparent 71%);transform:scale(1.25)}
 .brand-logo::after{content:"";position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 18px rgba(255,140,30,.35);pointer-events:none}
 .brand-tx{display:flex;flex-direction:column;line-height:1.15}
 .brand-tx b{font-family:Orbitron,var(--font);font-weight:700;font-size:15px;letter-spacing:.08em}
 .brand-tx small{font-size:12px;color:var(--tx3)}
+.brand-n{color:inherit;text-decoration:none}
+/* Choix du jeu (Pokémon / One Piece), sous le nom de marque */
+.gsw>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-top:3px;padding:2px 8px 2px 6px;border-radius:999px;border:1px solid var(--bd2);background:var(--s1);font-size:12px;font-weight:600;color:var(--tx);white-space:nowrap;user-select:none}
+.gsw>summary:hover{border-color:var(--acb);background:var(--s2)}
+.gsw>summary .ico{width:12px;height:12px;color:var(--tx3);transition:transform .15s}
+.gsw[open]>summary .ico{transform:rotate(180deg)}
+.gdot{width:9px;height:9px;border-radius:50%;flex:none;background:linear-gradient(180deg,#e63946 50%,#f1f1f1 50%);box-shadow:0 0 0 1.5px #1b1b26}
+.gdot.op{background:radial-gradient(circle at 50% 45%,#f5d36a 0 34%,#b8202f 36%);box-shadow:0 0 0 1.5px #1b1b26}
+.gsw .gs{display:none}
+.gsw .menu-pop{left:0;right:auto;min-width:200px}
+.gsw .menu-pop button{gap:10px}
+.gsw .menu-pop button[aria-current=true]{background:var(--acs);color:var(--tx)}
+.gsw .menu-pop button small{margin-left:auto;color:var(--tx3);font-size:11px}
+/* One Piece : accent rouge à la place du violet */
+html[data-game=op]{--ac:#e5484d;--ac2:#ff8589;--acs:rgba(229,72,77,.14);--acb:rgba(229,72,77,.45)}
+.gonly{padding:28px;text-align:center}
+.gonly h3{font-size:18px;margin-bottom:6px;text-align:center}
+.gonly p{color:var(--tx2);max-width:520px;margin:0 auto 16px}
 .tabs{display:flex;justify-content:center;gap:2px;flex:1;min-width:0}
 .tabs a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--r1);color:var(--tx2);text-decoration:none;font-size:14px;font-weight:550;white-space:nowrap;transition:background .15s,color .15s}
 .tabs a:hover{color:var(--tx);background:var(--s2)}
@@ -547,10 +568,11 @@ a.shp-p:hover{border-color:#34d399}
   .acct-l{display:none}.acct-btn{padding:4px}
 }
 @media(max-width:1000px){
-  .brand-tx{display:none}
+  .brand-n{display:none}.gsw .gl{display:none}.gsw .gs{display:inline}.gsw>summary{margin-top:0}
   .tabs a{padding:8px 8px;gap:6px}
 }
 @media(max-width:1100px){.tabs .desk{display:none}}
+@media(max-width:800px) and (min-width:700.01px){.gsw .gs{display:none}.gsw>summary{padding:4px 6px;gap:4px}.appbar .wrap{gap:10px}.appbar .tabs a{padding:8px 5px;gap:5px}}
 @media(max-width:900px){
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabs{gap:0}.tabs a{padding:8px 7px}
@@ -561,6 +583,7 @@ a.shp-p:hover{border-color:#34d399}
   .appbar .wrap{height:56px}
   .acct-btn{margin-left:auto}
   .brand-tx{display:flex}
+  .brand-n{display:block}.gsw .gl{display:inline}.gsw .gs{display:none}.gsw>summary{margin-top:2px}
   .home-hero{padding:22px}.home-hero h1{font-size:24px}
   .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .home-tile{padding:14px;min-height:0;gap:8px}.home-tile h3{font-size:15px}.home-tile p{font-size:13px}.home-ic{width:38px;height:38px}
@@ -633,14 +656,23 @@ a.shp-p:hover{border-color:#34d399}
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
 </svg>
 <header class="appbar">
   <div class="wrap">
-    <a class="brand" href="#accueil" aria-label="KNB TCG, accueil">
-      <span class="brand-logo"><img src="logo.webp" alt="" width="40" height="40" decoding="async"></span>
-      <span class="brand-tx"><b>KNB TCG</b><small>Collection Pokémon</small></span>
-    </a>
+    <div class="brand">
+      <a class="brand-logo" href="#accueil" aria-label="KNB TCG, accueil"><img src="logo.webp" alt="" width="40" height="40" decoding="async"></a>
+      <span class="brand-tx"><a class="brand-n" href="#accueil" tabindex="-1"><b>KNB TCG</b></a>
+        <details class="menu gsw" id="gsw">
+          <summary aria-label="Choisir le jeu de cartes"><span class="gdot" id="gswD"></span><span class="gl" id="gswL">Pokémon</span><span class="gs" id="gswS">PKM</span><svg class="ico"><use href="#i-chev"/></svg></summary>
+          <div class="menu-pop" role="menu">
+            <button type="button" data-game="pk" role="menuitem"><span class="gdot"></span>Pokémon<small>JCC Pokémon</small></button>
+            <button type="button" data-game="op" role="menuitem"><span class="gdot op"></span>One Piece<small>One Piece Card Game</small></button>
+          </div>
+        </details>
+      </span>
+    </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#accueil" id="tHome" aria-current="page"><svg class="ico"><use href="#i-home"/></svg><span class="tl">Accueil</span><span class="ts">Accueil</span></a>
       <a href="#collection" id="tCol"><svg class="ico"><use href="#i-cards"/></svg><span class="tl">Mes cartes</span><span class="ts">Cartes</span></a>
@@ -839,13 +871,21 @@ const LG={fr:'FR',jp:'JP',en:'EN',autre:'?'};
 const safeUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
 const PH=new Map();
 const img=id=>id?(PH.get(id)||''):'';
-const offImg=(u,q)=>/^https:\/\/assets\.tcgdex\.net\/[A-Za-z0-9\/._-]+$/.test(String(u||''))?u+'/'+(q||'low')+'.webp':'';
+/* Jeu affiché : chaque jeu a ses propres données (data/ pour Pokémon, data/op/ pour One Piece) */
+const GAME=window.GAME==='op'?'op':'pk',OP=GAME==='op',DP=OP?'data/op/':'data/',CMG=OP?'OnePiece':'Pokemon';
+const inGame=c=>(c&&c.game==='op'?'op':'pk')===GAME;
+/* images officielles TCGdex (taille ajoutée ici). Les images One Piece de Bandai ne peuvent pas
+   être affichées sur un autre site (en-tête Cross-Origin-Resource-Policy) : on propose un lien. */
+const offImg=(u,q)=>{u=String(u||'');
+  if(/^https:\/\/assets\.tcgdex\.net\/[A-Za-z0-9\/._-]+$/.test(u))return u+'/'+(q||'low')+'.webp';
+  return ''};
+const opImg=u=>/^https:\/\/fr\.onepiece-cardgame\.com\/images\/cardlist\/card\/[A-Za-z0-9_-]+\.(webp|png|jpg)$/.test(String(u||''))?String(u):'';
 const pic=c=>img(c.photo)||offImg(c.img);
 let pendImg='';
 
 let cards=[],sealed=[],db=null,assets=null,canWrite=true,editing=null,newPhoto=null,delArmed=false,encHook=null,sencHook=null,pendTcg=null,pendSealed=null,kind='cards';
 const st=t=>{document.querySelectorAll('.stl').forEach(e=>{e.textContent=t||''})};
-const TYPES=['Display','Coffret Dresseur d\'Élite','Booster','Coffret','Pokébox','Blister','Deck','Kit du dresseur'];
+const TYPES=OP?['Display','Booster','Deck','Double Pack','Carton','Coffret']:['Display','Coffret Dresseur d\'Élite','Booster','Coffret','Pokébox','Blister','Deck','Kit du dresseur'];
 const list=k=>k==='sealed'?sealed:cards;
 let ucol=null;
 $('#fType').innerHTML=TYPES.map(t=>'<option>'+esc(t)+'</option>').join('')+'<option>Autre</option>';
@@ -915,7 +955,9 @@ function open(k,c){
   kind=k==='sealed'?'sealed':'cards';const S=kind==='sealed';
   editing=c||null;newPhoto=null;delArmed=false;pendTcg=null;pendSealed=null;pendImg='';$('#ferr').textContent='';
   $('#dt').textContent=S?(c?'Modifier le produit':'Ajouter un produit scellé'):(c?'Modifier la carte':'Ajouter une carte');
-  $('#nameLab').textContent=S?'Nom du produit':'Nom de la carte';F('Name').placeholder=S?'ex. Display Flammes Obsidiennes':'ex. Dracaufeu ex';
+  $('#nameLab').textContent=S?'Nom du produit':'Nom de la carte';
+  F('Name').placeholder=OP?(S?'ex. Display La Domination de Dieu':'ex. Monkey D. Luffy'):(S?'ex. Display Flammes Obsidiennes':'ex. Dracaufeu ex');
+  F('Set').placeholder=OP?'ex. La Domination de Dieu (OP-18)':'ex. Flammes Obsidiennes';
   ['#lNum','#lLang','#lCond','#lGrade'].forEach(s=>{$(s).hidden=S});$('#lType').hidden=!S;
   F('Type').value=c?.type&&[...F('Type').options].some(o=>o.value===c.type)?c.type:(S&&c?'Autre':'Display');
   $('#del').hidden=!c;$('#del').textContent='Supprimer';
@@ -959,6 +1001,7 @@ $('#fm').addEventListener('submit',async e=>{
       value:num(F('Val').value),valueDate:F('ValDate').value,fr:num(F('Fr').value),frDate:num(F('Fr').value)>0?F('FrDate').value:'',
       link:F('Link').value.trim(),notes:F('Notes').value.trim(),
       photo:editing?.photo||'',created:editing?.created||new Date().toISOString()};
+    if(OP||editing?.game)o.game=editing?.game||GAME;
     if(S)Object.assign(o,{type:F('Type').value,nameEn:editing?.nameEn||pendSealed?.en||'',cmId:editing?.cmId||pendSealed?.i||0});
     else Object.assign(o,{num:F('Num').value.trim(),lang:F('Lang').value,cond:F('Cond').value,grade:F('Grade').value.trim(),tcg:editing?.tcg||pendTcg||'',img:editing?.img||pendImg||''});
     if(newPhoto&&assets){const r=await assets.upload(newPhoto);o.photo=r.id}
@@ -1060,7 +1103,7 @@ const IDB=new Promise((res,rej)=>{const r=indexedDB.open('ma-collection',1);
 const tx=async(store,mode,fn)=>{const d=await IDB;return new Promise((res,rej)=>{const t=d.transaction(store,mode),s=t.objectStore(store);let out;const q=fn(s);if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error||new Error('idb'))})};
 const uidGen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let ITEMS=new Map();
-function emit(){const all=[...ITEMS.values()];cards=all.filter(c=>c.kind!=='sealed');sealed=all.filter(c=>c.kind==='sealed');render()}
+function emit(){const all=[...ITEMS.values()].filter(inGame);cards=all.filter(c=>c.kind!=='sealed');sealed=all.filter(c=>c.kind==='sealed');render()}
 const quota=e=>{const x=new Error('quota');x.code=e&&e.name==='QuotaExceededError'?'quota_exceeded':'';return x};
 ucol={doc(id){id=id||uidGen();return{id,
   async set(o){const v=Object.assign({},o,{id});try{await tx('items','readwrite',s=>s.put(v))}catch(e){throw quota(e)}ITEMS.set(id,v);emit()},
@@ -1093,7 +1136,7 @@ async function refreshPrices(){
   if(tcgIds){for(const r of await loadSearch())P.set('c:'+r.i,r.p)}
   if(spIds){for(const p of await loadSealed())P.set('s:'+p.i,spP(p))}
   let n=0;
-  for(const c of [...ITEMS.values()]){
+  for(const c of [...ITEMS.values()].filter(inGame)){
     const k=c.kind==='sealed'?(c.cmId?'s:'+c.cmId:''):(c.tcg?'c:'+c.tcg:'');if(!k||!P.has(k))continue;
     const v=num(P.get(k));if(!(v>0)||(v===num(c.value)&&c.valueDate===EI.updated))continue;
     const p={value:v,valueDate:EI.updated};
@@ -1108,7 +1151,8 @@ async function fixLinks(){
   // liens créés automatiquement par les anciennes versions : adresse devinée, ou recherche
   const bad=c=>{const l=String(c.link||'');return /cardmarket\.com\/fr\/Pokemon\/Products\/(?!Search)[^?]+\?language=2$/.test(l)||
     ((c.tcg||c.cmId)&&/^https:\/\/www\.cardmarket\.com\/fr\/Pokemon\/Products\/Search\?searchString=[^&]*(&idExpansion=\d+)?$/.test(l))};
-  const todo=[...ITEMS.values()].filter(bad);if(!todo.length)return;
+  if(OP)return;
+  const todo=[...ITEMS.values()].filter(inGame).filter(bad);if(!todo.length)return;
   await loadIndex();
   const rows=todo.some(c=>c.kind!=='sealed'&&c.tcg)?new Map((await loadSearch()).map(r=>[r.i,r])):new Map();
   for(const c of todo){
@@ -1148,12 +1192,12 @@ $('#rstf').addEventListener('change',async e=>{
 });
 
 /* ---------- Encyclopédie ---------- */
-const TC={'Feu':'#e3350d','Eau':'#2a8fd6','Plante':'#3fa34d','Électrique':'#d9a800','Psy':'#9b4fb3','Combat':'#b8602a','Obscurité':'#3b3f4a','Métal':'#7d8799','Incolore':'#a8a293','Dragon':'#a07a1e','Fée':'#e06aa8'};
+const TC={'Feu':'#e3350d','Eau':'#2a8fd6','Plante':'#3fa34d','Électrique':'#d9a800','Psy':'#9b4fb3','Combat':'#b8602a','Obscurité':'#3b3f4a','Métal':'#7d8799','Incolore':'#a8a293','Dragon':'#a07a1e','Fée':'#e06aa8','Rouge':'#d93a3a','Vert':'#2f9e5b','Bleu':'#2f6fd6','Violet':'#8a4fc4','Noir':'#3b3f4a','Jaune':'#d9a800'};
 const arr=v=>Array.isArray(v)?v.filter(x=>x!=null&&x!==''):(v?[v]:[]);
 const orb=t=>'<span class="en" title="'+esc(t)+'" style="background:'+(TC[t]||'#888')+'">'+esc(String(t||'?').charAt(0))+'</span>';
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const cmUrl=n=>'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString='+encodeURIComponent(String(n||'').replace(/[‐-―−]/g,'-').replace(/\s+/g,' ').trim());
-const cmId=id=>'https://www.cardmarket.com/fr/Pokemon/Products?idProduct='+encodeURIComponent(id);
+const cmUrl=n=>'https://www.cardmarket.com/fr/'+CMG+'/Products/Search?searchString='+encodeURIComponent(String(n||'').replace(/[‐-―−]/g,'-').replace(/\s+/g,' ').trim());
+const cmId=id=>'https://www.cardmarket.com/fr/'+CMG+'/Products?idProduct='+encodeURIComponent(id);
 const cmLink=c=>c.cm?cmId(c.cm):cmUrl(c.q||c.n);
 const est=t=>{$('#est').textContent=t||''};
 let EI=null,SR=null,srLoading=null,cur=null,cardCur=null,ev={mode:'home'},fR='',fT='',fO='',sTimer=0,addMode=false;
@@ -1166,15 +1210,15 @@ const BL=new Map(),SETS=new Map();
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(String(r.status));return r.json()}
 async function loadIndex(){
   if(EI)return EI;
-  const d=await getJSON('data/index.json');
+  const d=await getJSON(DP+'index.json');
   for(const b of d.blocs)for(const s of arr(b.sets))SETS.set(s.id,{s,b});
   $('#eb').innerHTML='<option value="">Tous les blocs</option>'+d.blocs.filter(b=>arr(b.sets).some(s=>num(s.n)>0)).reverse().map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join('');
   EI=d;return d;
 }
-function loadBloc(id){if(!BL.has(id))BL.set(id,getJSON('data/'+encodeURIComponent(id)+'.json').catch(e=>{BL.delete(id);throw e}));return BL.get(id)}
+function loadBloc(id){if(!BL.has(id))BL.set(id,getJSON(DP+encodeURIComponent(id)+'.json').catch(e=>{BL.delete(id);throw e}));return BL.get(id)}
 function loadSearch(){
   if(SR)return Promise.resolve(SR);
-  if(!srLoading)srLoading=getJSON('data/search.json').then(a=>{SR=a.map(r=>({i:r[0],n:r[1],s:r[2],l:String(r[3]),r:r[4],p:r[5],k:norm(r[1])}));return SR}).catch(e=>{srLoading=null;throw e});
+  if(!srLoading)srLoading=getJSON(DP+'search.json').then(a=>{SR=a.map(r=>({i:r[0],n:r[1],s:r[2],l:String(r[3]),r:r[4],p:r[5],k:norm(r[1]+(OP?' '+r[3]:''))}));return SR}).catch(e=>{srLoading=null;throw e});
   return srLoading;
 }
 function owned(){const m=new Map();for(const c of cards)if(c.tcg)m.set(c.tcg,(m.get(c.tcg)||0)+Math.max(1,num(c.qty)));return m}
@@ -1206,16 +1250,18 @@ async function showSet(id){
 }
 function drawSet(){
   const {s,b}=cur,own=owned(),cs=arr(s.cards),tot=cs.length;
-  const rar=[...new Set(cs.map(c=>c.r).filter(Boolean))],typ=[...new Set(cs.flatMap(c=>arr(c.t)))].concat(['Dresseur','Énergie']);
-  const l=cs.filter(c=>(!fR||c.r===fR)&&(!fT||(fT==='Dresseur'||fT==='Énergie'?c.c===fT:arr(c.t).includes(fT)))&&(!fO||(fO==='own')===own.has(c.i)));
+  const rar=[...new Set(cs.map(c=>c.r).filter(Boolean))];
+  /* Pokémon : types + Dresseur/Énergie ; One Piece : couleurs + catégories (Leader, Personnage…) */
+  const typ=OP?[...new Set(cs.flatMap(c=>arr(c.t)))].concat([...new Set(cs.map(c=>c.c).filter(Boolean))]):[...new Set(cs.flatMap(c=>arr(c.t)))].concat(['Dresseur','Énergie']);
+  const l=cs.filter(c=>(!fR||c.r===fR)&&(!fT||(OP?(c.c===fT||arr(c.t).includes(fT)):(fT==='Dresseur'||fT==='Énergie'?c.c===fT:arr(c.t).includes(fT))))&&(!fO||(fO==='own')===own.has(c.i)));
   const o=cs.filter(c=>own.has(c.i)).length,val=cs.reduce((a,c)=>a+(num(c.p)),0),off=num(s.official);
   const opt=(v,lab,sel)=>'<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(lab)+'</option>';
   $('#emain').innerHTML='<button type="button" class="back" id="eback">← Tous les blocs</button>'+
-    '<div class="shead"><div><h2>'+esc(s.name)+'</h2><p>'+esc(b.name)+(s.date?' · sortie le '+esc(fdate(s.date)):'')+' · '+tot+' cartes'+(off&&off<tot?' dont '+(tot-off)+' secrètes':'')+'</p>'+
+    '<div class="shead"><div><h2>'+esc(s.name)+'</h2><p>'+esc(b.name)+(s.date?' · sortie le '+esc(fdate(s.date)):'')+' · '+tot+' cartes'+(off&&off<tot?' dont '+(tot-off)+(OP?' versions alternatives':' secrètes'):'')+'</p>'+
     '<div class="bar" style="margin-top:10px;max-width:420px"><i style="width:'+(tot?o/tot*100:0)+'%"></i></div><p style="margin-top:4px">'+o+' / '+tot+' possédées</p></div>'+
     '<div class="sval"><span>Valeur de la série complète</span><b>'+esc(eur(val))+'</b><span>Tendance Cardmarket toutes langues, au '+esc(fdate(EI.updated))+'</span></div></div>'+
     '<div class="ftr"><select id="fR" aria-label="Rareté">'+opt('','Toutes les raretés',fR)+rar.map(r=>opt(r,r,fR)).join('')+'</select>'+
-    '<select id="fT" aria-label="Type">'+opt('','Tous les types',fT)+typ.map(t=>opt(t,t,fT)).join('')+'</select>'+
+    '<select id="fT" aria-label="Type">'+opt('',OP?'Toutes les couleurs et catégories':'Tous les types',fT)+typ.map(t=>opt(t,t,fT)).join('')+'</select>'+
     '<select id="fO" aria-label="Possession">'+opt('','Toutes les cartes',fO)+opt('own',"Celles que j'ai",fO)+opt('miss','Celles qui me manquent',fO)+'</select></div>'+
     '<div class="elist">'+(l.length?l.map(c=>row(c,s.id,own)).join(''):'<p class="mute">Aucune carte avec ces filtres.</p>')+'</div>';
 }
@@ -1238,21 +1284,23 @@ async function showCard(id,sid){
   let d;try{d=await loadBloc(m.b.id)}catch(e){est('Impossible de charger cette carte.');return}
   const s=arr(d).find(x=>x.id===sid),c=s&&arr(s.cards).find(x=>x.i===id);if(!c)return;
   cardCur={c,s,b:m.b};dlgKind='card';
-  const off=num(s.official);
+  const off=OP?0:num(s.official);
   $('#cdt').textContent=c.n+' · '+c.l+(off?'/'+off:'');
-  const kv=[['Série',s.name],['Bloc',m.b.name],['Rareté',c.r],['Catégorie',c.c],['Stade',c.s],['Évolue de',c.e],['PV',c.hp],['Type',arr(c.t).join(', ')],['Type de dresseur',c.tt],["Type d'énergie",c.et],['Faiblesse',c.w],['Résistance',c.rs],['Retraite',c.rt!=null?c.rt+(c.rt>1?' énergies':' énergie'):''],['Illustrateur',c.il],['Variantes',c.v],['Marque de régulation',c.rm],['N° Pokédex',arr(c.dx).join(', ')]].filter(x=>x[1]!=null&&x[1]!=='');
+  const kv=OP?[['Série',s.name],['Numéro',c.l],['Rareté',c.r],['Catégorie',c.c],['Couleur',arr(c.t).join(' / ')],['Coût',c.cout],['Vie',c.vie],['Puissance',c.pw],['Contre',c.ct?'+'+c.ct:''],['Attribut',c.at],['Type',c.ty],['Bloc de rotation',c.bk],['Nom sur Cardmarket',c.q]].filter(x=>x[1]!=null&&x[1]!==''):[['Série',s.name],['Bloc',m.b.name],['Rareté',c.r],['Catégorie',c.c],['Stade',c.s],['Évolue de',c.e],['PV',c.hp],['Type',arr(c.t).join(', ')],['Type de dresseur',c.tt],["Type d'énergie",c.et],['Faiblesse',c.w],['Résistance',c.rs],['Retraite',c.rt!=null?c.rt+(c.rt>1?' énergies':' énergie'):''],['Illustrateur',c.il],['Variantes',c.v],['Marque de régulation',c.rm],['N° Pokédex',arr(c.dx).join(', ')]].filter(x=>x[1]!=null&&x[1]!=='');
   const own=owned().get(c.i);
   let h='';
-  if(c.p||c.p30||c.pl)h+='<div class="price"><div><span>Tendance</span><b>'+(c.p?esc(eur(c.p)):'–')+'</b></div><div><span>Moyenne 30 jours</span><b>'+(c.p30?esc(eur(c.p30)):'–')+'</b></div><div><span>Moins chère en vente</span><b>'+(c.pl?esc(eur(c.pl)):'–')+'</b></div><p><b>Toutes langues et tous états confondus</b> (guide des prix Cardmarket au '+esc(fdate(EI.updated))+', via TCGdex). Pour le prix des cartes françaises, ouvre les offres en français ci-dessous.</p></div>';
+  if(c.p||c.p30||c.pl)h+='<div class="price"><div><span>Tendance</span><b>'+(c.p?esc(eur(c.p)):'–')+'</b></div><div><span>Moyenne 30 jours</span><b>'+(c.p30?esc(eur(c.p30)):'–')+'</b></div><div><span>Moins chère en vente</span><b>'+(c.pl?esc(eur(c.pl)):'–')+'</b></div><p><b>Toutes langues et tous états confondus</b> (guide des prix Cardmarket au '+esc(fdate(EI.updated))+(OP?'':', via TCGdex')+').'+(OP&&/parallèle|variante/.test(c.r||'')?' Pour les versions alternatives, la cote est rapprochée automatiquement : vérifie la version sur Cardmarket.':'')+' Pour le prix des cartes françaises, ouvre les offres en français ci-dessous.</p></div>';
   else h+='<p class="mute">Pas de cote Cardmarket disponible pour cette carte.</p>';
   if(own)h+='<p><b>Tu as cette carte en '+own+(own>1?' exemplaires':' exemplaire')+'.</b></p>';
   if(offImg(c.img))h='<img class="cimg" alt="'+esc(c.n)+'" src="'+esc(offImg(c.img,'high'))+'">'+h;
   h+='<div class="kv">'+kv.map(x=>'<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>';
   arr(c.ab).forEach(a=>{h+='<div class="atk"><h4>'+esc(a[0]||'Talent')+' : '+esc(a[1])+'</h4><p>'+esc(a[2])+'</p></div>'});
   arr(c.a).forEach(a=>{h+='<div class="atk"><h4>'+arr(a[0]).map(orb).join('')+' '+esc(a[1])+(a[2]?'<em>'+esc(a[2])+'</em>':'')+'</h4>'+(a[3]?'<p>'+esc(a[3])+'</p>':'')+'</div>'});
-  if(c.ef)h+='<div class="atk"><h4>Effet</h4><p>'+esc(c.ef)+'</p></div>';
+  if(c.ef)h+='<div class="atk"><h4>Effet</h4><p style="white-space:pre-line">'+esc(c.ef)+'</p></div>';
+  if(c.tg)h+='<div class="atk"><h4>Déclenchement</h4><p>'+esc(c.tg)+'</p></div>';
   $('#cbody').innerHTML=h;
-  $('#clinks').innerHTML='<a class="btn cmb" href="'+esc(cmLink(c))+'" target="_blank" rel="noopener">'+'Voir sur Cardmarket'+'</a>';
+  $('#clinks').innerHTML=(opImg(c.img)?'<a class="btn" href="'+esc(opImg(c.img))+'" target="_blank" rel="noopener">'+ico('image')+'Image officielle</a>':'')+
+    '<a class="btn cmb" href="'+esc(cmLink(c))+'" target="_blank" rel="noopener">'+'Voir sur Cardmarket'+'</a>';
   $('#cadd').hidden=!canWrite||!db;
   $('#cdlg').showModal();
 }
@@ -1262,7 +1310,7 @@ $('#cadd').addEventListener('click',()=>{
   if(dlgKind==='sealed'){addSealed();return}
   if(!cardCur)return;const {c,s}=cardCur,off=num(s.official);
   $('#cdlg').close();open('cards',null);pendTcg=c.i;pendImg=offImg(c.img)?c.img:'';if(pendImg)setPrev(offImg(c.img));
-  F('Name').value=c.n;F('Set').value=s.name;F('Num').value=c.l+(off?'/'+off:'');F('Lang').value='fr';
+  F('Name').value=c.n+(OP&&/parallèle|variante/.test(c.r||'')?' ('+c.r.split(' · ').pop()+')':'');F('Set').value=s.name;F('Num').value=c.l+(off&&!OP?'/'+off:'');F('Lang').value='fr';
   if(c.p){F('Val').value=String(c.p).replace('.',',');F('ValDate').value=EI.updated}
   F('Link').value=cmLink(c);
 });
@@ -1288,7 +1336,7 @@ const sest=t=>{$('#sest').textContent=t||''};
 let SP=null,spLoading=null,SBY=new Map(),sev={mode:'home'},sCur=null,sfT='',sfO='',ssTimer=0,addModeS=false,spCur=null,dlgKind='card';
 function loadSealed(){
   if(SP)return Promise.resolve(SP);
-  if(!spLoading)spLoading=getJSON('data/sealed.json').then(a=>{
+  if(!spLoading)spLoading=getJSON(DP+'sealed.json').then(a=>{
     const L=a.map(r=>({i:Number(r[0]),n:String(r[1]),en:String(r[2]),t:r[3],s:r[4],p:num(r[5]),pl:num(r[6]),p30:num(r[7]),u:r[8],k:norm(r[1]+' '+r[2]+' '+r[3]+' '+(ALIAS[r[3]]||'')+(/Ultra-Premium/i.test(r[2])?' upc':'')+(/Pok.mon Center/i.test(r[2])?' pc':''))}));
     SBY=new Map();for(const p of L){if(!SBY.has(p.s))SBY.set(p.s,[]);SBY.get(p.s).push(p)}
     for(const l of SBY.values())l.sort((x,y)=>tOrd(x.t)-tOrd(y.t)||x.n.localeCompare(y.n,'fr'));
@@ -1397,7 +1445,12 @@ async function route(){
   $('#vHome').hidden=v!=='home';$('#vEnc').hidden=v!=='enc';$('#vSenc').hidden=v!=='senc';$('#vSea').hidden=v!=='sea';$('#vCol').hidden=v!=='col';$('#vBin').hidden=v!=='bin';$('#vVen').hidden=v!=='ven';$('#vAcc').hidden=v!=='acc';$('#vSor').hidden=v!=='sor';$('#vShop').hidden=v!=='shop';
   document.body.dataset.view=v;
   const ct={home:'#tHome',col:'#tCol',sea:'#tSea',enc:'#tEnc',senc:'#tEnc',sor:'#tCal',shop:'#tShop',bin:'#tBin',ven:'#tVen',acc:'#tAcc'}[v];
-  if(v==='ven'){if(window.VEN)window.VEN.route();else window.addEventListener('ven-ready',()=>window.VEN.route(),{once:true})}
+  /* One Piece : Vendre, Mes classeurs et le Calendrier ne gèrent encore que Pokémon */
+  if(OP&&(v==='ven'||v==='bin'||v==='sor')){
+    const box={ven:'#ven',bin:'#bin',sor:'#sor'}[v],nm={ven:'Vendre',bin:'Mes classeurs',sor:'Le calendrier des sorties'}[v];
+    $(box).innerHTML='<div class="panel gonly"><h3>'+esc(nm)+' arrive bientôt pour One Piece</h3><p>Pour l\'instant, cette page ne fonctionne qu\'avec les cartes Pokémon. Tes cartes et ton scellé One Piece sont déjà dans Mes cartes, Mon scellé et l\'Encyclopédie.</p><button type="button" class="primary" data-game="pk">Passer sur Pokémon</button></div>';
+  }
+  else if(v==='ven'){if(window.VEN)window.VEN.route();else window.addEventListener('ven-ready',()=>window.VEN.route(),{once:true})}
   ['#tHome','#tCol','#tSea','#tEnc','#tBin','#tVen','#tCal','#tShop','#tAcc'].forEach(t=>{if(t===ct)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
   if(v!=='enc'&&addMode)endAdd();
   if(v!=='senc'&&addModeS)endSAdd();
@@ -1407,10 +1460,10 @@ async function route(){
     else encHook();
   }
   if(v==='home'){if(window.HOME)window.HOME.route();else window.addEventListener('home-ready',()=>window.HOME.route(),{once:true})}
-  if(v==='sor'){if(window.SOR)window.SOR.route();else window.addEventListener('sor-ready',()=>window.SOR.route(),{once:true})}
+  if(v==='sor'&&!OP){if(window.SOR)window.SOR.route();else window.addEventListener('sor-ready',()=>window.SOR.route(),{once:true})}
   if(v==='shop'){if(window.SHOP)window.SHOP.route();else window.addEventListener('shop-ready',()=>window.SHOP.route(),{once:true})}
   if(v==='acc'){if(window.ACC)window.ACC.route();else window.addEventListener('acc-ready',()=>window.ACC.route(),{once:true})}
-  if(v==='bin'){if(window.BIN)window.BIN.route();else window.addEventListener('bin-ready',()=>window.BIN.route(),{once:true})}
+  if(v==='bin'&&!OP){if(window.BIN)window.BIN.route();else window.addEventListener('bin-ready',()=>window.BIN.route(),{once:true})}
   if(v==='senc'){
     if(addModeS){const q=$('#sq');q.classList.add('hot');$('#vSenc').scrollIntoView({block:'start'});try{q.focus({preventScroll:true})}catch(e){}}
     if(!SP){sest('Chargement du scellé…');
@@ -1430,7 +1483,16 @@ window.addEventListener('hashchange',route);
 /* menu « Plus » : se ferme au clic sur un choix ou à côté */
 document.addEventListener('click',e=>{document.querySelectorAll('details.menu[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.menu-pop button'))d.open=false})});
 const ico=n=>'<svg class="ico" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
-window.APP={ico,loadIndex,loadBloc,loadSearch,SETS,PH,esc,eur,num,arr,fdate,offImg,cmLink,norm,shrink,get assets(){return assets},get EI(){return EI},get cards(){return cards},get summary(){return SUM}};
+/* ---------- Choix du jeu (en haut à gauche) ---------- */
+$('#gswL').textContent=OP?'One Piece':'Pokémon';$('#gswS').textContent=OP?'OP':'PKM';$('#gswD').classList.toggle('op',OP);
+document.querySelectorAll('#gsw [data-game]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.game===GAME)));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-game]');if(!b)return;
+  const g=b.dataset.game==='op'?'op':'pk';if(g===GAME){$('#gsw').open=false;return}
+  try{localStorage.setItem('jeu',g)}catch(x){}
+  location.reload();   // on recharge : chaque jeu a ses propres données
+});
+window.APP={GAME,ico,loadIndex,loadBloc,loadSearch,SETS,PH,esc,eur,num,arr,fdate,offImg,cmLink,norm,shrink,get assets(){return assets},get EI(){return EI},get cards(){return cards},get summary(){return SUM}};
 route();
 }
 </script>

@@ -21,6 +21,10 @@ jobs:
       - name: Telecharger les nouvelles cotes et series
         shell: pwsh
         run: ./tools/update.ps1
+      - name: One Piece (cartes francaises, cotes et scelle)
+        shell: pwsh
+        continue-on-error: true   # un souci cote One Piece ne bloque pas la mise a jour Pokemon
+        run: ./tools/onepiece.ps1
       - name: Calendrier des sorties (si la cle Claude est configuree)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

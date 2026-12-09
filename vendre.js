@@ -338,6 +338,7 @@ function gate() {
   return false;
 }
 function draw() {
+  if (window.GAME === 'op') return;   // One Piece : pas encore géré
   if (!gate()) return;
   if (view.mode === 'edit') return drawEdit();
   if (view.mode === 'scan') return drawScan();

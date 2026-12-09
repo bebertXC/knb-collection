@@ -107,7 +107,7 @@ function stats(b, sd) {
 
 /* ---------- Affichage ---------- */
 function draw() {
-  if ($('#vBin').hidden) return;
+  if ($('#vBin').hidden || window.GAME === 'op') return;   // One Piece : pas encore géré
   const r = root();
   if (!CONFIG) {
     r.innerHTML = '<div class="bin-hero"><h2>Mes classeurs</h2><p>Range tes master sets, suis ta progression et sache combien il te reste à payer pour les finir.</p><p class="mute">Cet espace arrive très bientôt : la connexion n\'est pas encore activée sur le site.</p></div>';
