@@ -440,6 +440,19 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 .acc-ok{color:var(--pos);font-size:13px;min-height:1.3em}
 .acc-msg{font-size:13px;min-height:1.3em}
 .acc-msg.err{color:var(--neg)}.acc-msg.ok{color:var(--pos)}
+/* Profils des membres */
+.pf-panel h3{display:flex;align-items:center;gap:8px}
+.pf-sf{display:flex;gap:8px;margin:10px 0}.pf-sf input{flex:1;min-width:0}
+.pf-res{display:grid;gap:6px;margin-bottom:12px}
+.pf-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--s1)}
+.pf-it:hover{border-color:var(--acb);background:var(--s2)}
+.pf-av{width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--s2);font-weight:700;flex:none}
+.pf-av img{width:100%;height:100%;object-fit:cover}
+.pf-tx{flex:1;display:grid;min-width:0}.pf-tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pf-tx small{color:var(--tx2)}
+.pf-me{border-top:1px solid var(--bd);padding-top:12px;display:grid;gap:6px}
+.pf-link{font-size:12px;word-break:break-all}
+.pf-dlg{width:min(440px,calc(100vw - 24px))}
+.pf-card{display:flex;justify-content:center;padding:6px 0 10px}
 .badge{display:inline-flex;align-items:center;font-size:11px;font-weight:650;padding:2px 8px;border-radius:999px;border:1px solid var(--bd);color:var(--tx2);text-transform:uppercase;letter-spacing:.04em}
 .badge.ok{color:var(--pos);border-color:color-mix(in srgb,var(--pos) 40%,transparent)}
 .badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}

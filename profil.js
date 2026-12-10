@@ -34,7 +34,7 @@ const xpSave = (uid, s) => { try { localStorage.setItem(XKEY(uid), JSON.stringif
 
 export function xpOf(u, now = new Date()) {
   const jours = Math.max(0, Math.floor((now - created(u)) / 864e5));
-  const vendre = xpStore(u.uid).v;
+  const vendre = u.xpVendre != null ? Number(u.xpVendre) || 0 : xpStore(u.uid).v;   // profil d'un autre membre : valeur publiée
   const base = jours * XP.jour + vendre;
   const crea = isCreator(u) ? Math.max(0, xpFor(20) - base) : 0;   // créateur : au moins le niveau 20
   return { jours, anc: jours * XP.jour, vendre, crea, total: base + crea };
@@ -125,7 +125,7 @@ export async function setPhoto(u, file) {
 
 /* ---------- Carte ---------- */
 export function card(u, nCartes) {
-  const k = rankOf(u), p = photo(u.uid), nm = (u.displayName || u.email.split('@')[0]).trim();
+  const k = rankOf(u), p = u.photoUrl != null ? u.photoUrl : photo(u.uid), nm = (u.displayName || String(u.email || '?').split('@')[0]).trim();
   const since = created(u).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
   const hud = ['tl', 'tr'].concat(k.lvl > 2 ? ['bl', 'br'] : []).map(c => '<span class="rc-hud ' + c + '"></span>').join('');
   const gems = k.r.id === 'diamant' ? ['tl', 'tr', 'bl', 'br', 'tc', 'bc'].map(c => '<span class="rc-gem ' + c + '"></span>').join('') : '';

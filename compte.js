@@ -1,6 +1,7 @@
 // Page « Mon compte » : identifiant, e-mail, mot de passe, abonnement (bientôt), déconnexion.
 // La connexion Firebase est gérée par classeurs.js (window.AUTH).
 import { card, rankOf, photo, setPhoto, syncPhoto, RANKS, XP, xpFor } from './profil.js';
+import { panel, loadMine, publish } from './profils.js';
 const A = () => window.APP;
 const AU = () => window.AUTH;
 const $ = s => document.querySelector(s);
@@ -69,8 +70,8 @@ function draw() {
     '<div class="acts-h"><button type="button" data-auth="out">' + I('logout') + 'Se déconnecter</button></div></div>' +
     '<div class="acc-grid">' +
 
-    // Carte de visite
-    profile(u) +
+    // Carte de visite, puis recherche des profils des membres
+    profile(u) + panel(u) +
 
     // Identifiants
     '<div class="panel"><h3>' + I('user') + 'Identifiants</h3>' +
@@ -123,7 +124,7 @@ document.addEventListener('submit', async e => {
   try {
     if (f.id === 'accName') {
       await fb.updateProfile(u, { displayName: f.elements.name.value.trim().slice(0, 40) || null });
-      draw(); say($('#accName'), 'Pseudo enregistré.', true);
+      publish(u, true); draw(); say($('#accName'), 'Pseudo enregistré.', true);
     }
     if (f.id === 'accMail') {
       const mail = f.elements.mail.value.trim(), pass = f.elements.pass.value;
@@ -176,6 +177,7 @@ document.addEventListener('click', e => { if (e.target.closest('#accPhotoDel')) 
 
 /* ---------- Navigation ---------- */
 window.addEventListener('auth-change', draw);
+window.addEventListener('profils-ready', () => { if (!$('#vAcc').hidden) draw(); });
 window.addEventListener('profil-change', () => { if ($('#vAcc').hidden) drawBtn(); else draw(); });
 window.addEventListener('stats-change', () => { if (!$('#vAcc').hidden) draw(); });
 window.ACC = { route: draw, _test: { profile } };
