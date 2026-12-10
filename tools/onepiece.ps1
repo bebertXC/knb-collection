@@ -285,6 +285,7 @@ try {
       elseif ($d2.Success -and $MOIS[$d2.Groups[1].Value]) { $dt = '{0}-{1:D2}' -f $d2.Groups[2].Value, $MOIS[$d2.Groups[1].Value] }
     }
     if ($dt -and $dt -lt $since.Substring(0, $dt.Length)) { continue }   # déjà sorti depuis plus d'un mois
+    $img = ''; $im = [regex]::Match($part, 'data-src="(/[^"]+)"'); if ($im.Success -and $im.Groups[1].Value -notmatch '(?i)noimage') { $img = $BASE + (Dec $im.Groups[1].Value) }   # image officielle du produit
     $code = ''; $cd = [regex]::Match($title, '\[([A-Z]+-?\d+)\]'); if ($cd.Success) { $code = $cd.Groups[1].Value }
     $nm = $title; $kind = ''
     $km = [regex]::Match($title, '^(.*?)\s+-(.+)-\s*(\[.*\])?$')
@@ -302,6 +303,7 @@ try {
         nom_fr = $nm; nom_en = ''; nom_jp = ''; code = $code; type = $type; resume = ''
         fr = [ordered]@{ date = $dt; statut = $(if ($dt) { 'officiel' } else { 'estimé' }) }
         sources = @([ordered]@{ titre = 'Bandai – page officielle'; url = $um.Groups[1].Value })
+        image = $img
       })
   }
   if ($cal.Count -gt 0) { Write-Json "$D/sorties.json" ([ordered]@{ updated = $today; game = 'op'; items = $cal }); "Calendrier: $($cal.Count) sorties" }

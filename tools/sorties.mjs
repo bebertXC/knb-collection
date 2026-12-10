@@ -23,7 +23,8 @@ Cherche sur le web toutes les sorties à venir (et celles sorties depuis moins d
 Sources à privilégier : sites officiels (pokemon.com/fr, pokemon.com/us, pokemon-card.com, press.pokemon.com), puis PokeBeach, PokeGuardian, Pokékalos, Wargamer et les autres médias spécialisés.
 Pour chaque sortie, donne : noms FR / EN / JP quand ils existent, date (ou mois) par région, et le statut de chaque date :
 "officiel" = annoncé par The Pokémon Company ; "fuite" = leak ou rumeur relayée par un média ; "estimé" = déduit (ex. la version FR/EN sort en général environ 2 à 3 mois après la version japonaise).
-Indique toujours l'URL précise des sources. N'invente rien : si une info n'est pas trouvée, dis-le.
+Indique toujours l'URL précise des sources.
+Quand une image officielle du produit existe (visuel du booster, du coffret ou du display, par ex. l'image principale de la page pokemon.com, press.pokemon.com ou pokemon-card.com), donne son URL directe (fichier .png, .jpg ou .webp). Jamais un logo de site, une illustration de carte seule ou une image inventée. N'invente rien : si une info n'est pas trouvée, dis-le.
 Voici le calendrier actuel, à vérifier et compléter (corrige ce qui a changé) :
 ${JSON.stringify(old.items || [], null, 1).slice(0, 30000)}`;
 
@@ -66,7 +67,8 @@ const Item = z.object({
   type: z.enum(['extension', 'set spécial', 'coffret', 'deck', 'autre']),
   resume: z.string().describe('1 ou 2 phrases en français : cartes phares, nombre de cartes, particularités'),
   fr: Date_, en: Date_, jp: Date_,
-  sources: z.array(z.object({ titre: z.string(), url: z.string() }))
+  sources: z.array(z.object({ titre: z.string(), url: z.string() })),
+  image: z.string().describe('URL directe de l\'image officielle du produit (booster, coffret, display) trouvée dans le rapport, "" si aucune')
 });
 const Out = z.object({ items: z.array(Item) });
 
@@ -94,7 +96,9 @@ const firstDate = it => [it.fr, it.en, it.jp].map(d => d.date).filter(Boolean).s
 try {
   const report = await research();
   let items = (await structure(report))
-    .map(it => ({ ...it, sources: it.sources.filter(s => /^https?:\/\//.test(s.url)).slice(0, 6) }))
+    .map(it => ({ ...it, sources: it.sources.filter(s => /^https?:\/\//.test(s.url)).slice(0, 6),
+      // une image déjà validée est gardée ; sinon celle trouvée par la recherche
+      image: ((old.items || []).find(o => o.id === it.id) || {}).image || (/^https:\/\/\S+$/.test(it.image || '') ? it.image : '') }))
     .filter(it => (it.nom_fr || it.nom_en || it.nom_jp) && keep(it))
     .sort((a, b) => firstDate(a).localeCompare(firstDate(b)));
   if (!items.length) throw new Error('Liste vide : on garde l\'ancienne');

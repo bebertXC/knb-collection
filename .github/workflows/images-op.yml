@@ -27,15 +27,18 @@ jobs:
         run: node tools/op-images.mjs
       - name: Empreintes des cartes One Piece (reconnaissance par l'image)
         run: node tools/embeddings.mjs op
+      - name: Images des prochaines sorties (calendrier Pokemon et One Piece)
+        continue-on-error: true
+        run: node tools/sortie-images.mjs
       - name: Publier si quelque chose a change
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A img/op data/op/emb
+          git add -A img/op img/sorties data/op/emb
           if git diff --cached --quiet; then
             echo "Rien de nouveau."
           else
-            git commit -m "Images One Piece du $(date -u +%Y-%m-%d)"
+            git commit -m "Images One Piece et sorties du $(date -u +%Y-%m-%d)"
             git pull --rebase
             git push
           fi

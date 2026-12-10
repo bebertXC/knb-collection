@@ -40,6 +40,8 @@ const name = it => region === 'fr' ? it.nom_fr || it.nom_en || it.nom_jp
   : region === 'en' ? it.nom_en || it.nom_fr || it.nom_jp
   : region === 'jp' ? it.nom_jp || it.nom_en || it.nom_fr
   : it.nom_fr || it.nom_en || it.nom_jp;
+// image officielle du produit, copiée sur le site par tools/sortie-images.mjs
+export const picOf = (it, op) => it.image ? 'img/sorties/' + (op ? 'op' : 'pk') + '-' + String(it.id).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '.webp' : '';
 const keyDate = it => region === 'all'
   ? [it.fr, it.en, it.jp].map(x => x && x.date).filter(Boolean).sort()[0] || ''
   : (it[region] && it[region].date) || '';
@@ -48,6 +50,7 @@ function card(it) {
   const k = keyDate(it), past = k && k.length >= 7 && k.slice(0, 10) < today().slice(0, k.length);
   const [y, m, j] = (k || '').split('-');
   const alt = [it.nom_fr, it.nom_en, it.nom_jp].filter(x => x && x !== name(it));
+  const pic = picOf(it, OP);
   return '<article class="sor-it' + (past ? ' past' : '') + '">' +
     '<div class="sor-d">' + (k ? (j ? '<b>' + (+j) + '</b>' : '') + '<span>' + MOIS[m - 1] + '</span><small>' + y + '</small>' : '<span>?</span>') + '</div>' +
     '<div class="sor-b">' +
@@ -62,7 +65,9 @@ function card(it) {
     }).join('') + '</ul>' +
     (it.sources && it.sources.length ? '<p class="sor-src">Sources : ' + it.sources.map(s =>
       '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.titre || new URL(s.url).hostname) + '</a>').join(' · ') + '</p>' : '') +
-    '</div></article>';
+    '</div>' +
+    (pic ? '<a class="sor-pic" href="' + pic + '" target="_blank" rel="noopener" title="Voir l\'image en grand"><img src="' + pic + '" alt="' + esc(name(it)) + '" loading="lazy" onerror="this.parentNode.remove()"></a>' : '') +
+    '</article>';
 }
 
 function draw() {
@@ -96,5 +101,5 @@ document.addEventListener('click', e => {
   e.preventDefault(); region = a.dataset.reg; localStorage.setItem('sorties-region', region); draw();
 });
 
-window.SOR = { route: draw, data: () => load().then(() => data), fmt, until, dayOf };
+window.SOR = { route: draw, data: () => load().then(() => data), fmt, until, dayOf, picOf };
 window.dispatchEvent(new Event('sor-ready'));

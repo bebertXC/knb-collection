@@ -29,7 +29,9 @@ function calendar() {
   return '<div class="panel home-cal">' + cal.map(({ it, r, d }) => {
     const [y, m, j] = d.split('-');
     const nm = it.nom_fr || it.nom_en || it.nom_jp;
+    const pic = S.picOf ? S.picOf(it, window.GAME === 'op') : '';
     return '<a class="row" href="#calendrier"><span class="sor-d">' + (j ? '<b>' + (+j) + '</b>' : '') + '<span>' + MOIS[m - 1] + '</span><small>' + y + '</small></span>' +
+      (pic ? '<span class="hc-pic"><img src="' + pic + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>' : '') +
       '<span class="hc-t"><b>' + esc(nm) + '</b><small>' + REG[r] + ' · ' + esc(S.fmt(d)) + (d.length === 10 ? ' · ' + esc(S.until(d)) : '') + '</small></span>' +
       '<span class="badge ' + (it[r].statut === 'officiel' ? 'ok' : it[r].statut === 'fuite' ? 'warn' : '') + '">' + esc(it[r].statut === 'officiel' ? 'Officiel' : it[r].statut === 'fuite' ? 'Fuite' : 'Estimé') + '</span></a>';
   }).join('') + '<a class="hc-more" href="#calendrier">Voir tout le calendrier' + I('arrow') + '</a></div>';

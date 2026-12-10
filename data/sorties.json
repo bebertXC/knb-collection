@@ -10,9 +10,11 @@
    "type": "coffret",
    "resume": "Coffret spécial Saint-Valentin avec des mini-boosters, listé par les boutiques et les sites spécialisés. Pas encore annoncé par Pokémon France ; une source donne le 27 janvier au lieu du 15.",
    "fr": { "date": "2027-01-15", "statut": "fuite" },
-   "en": { "date": "2027-01-15", "statut": "fuite" },
+   "en": { "date": "2027-01-15", "statut": "officiel" },
    "jp": { "date": "", "statut": "estimé" },
+   "image": "https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/series/incrementals/2027/valentines-box/valentines-box-169-en.png",
    "sources": [
+    { "titre": "Pokémon – Valentine’s Box (officiel, EN)", "url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/valentines-box" },
     { "titre": "Pokécardex – calendrier FR 2027", "url": "https://www.pokecardex.com/forums/viewtopic.php?t=50526" },
     { "titre": "Pokelite – calendrier 2027", "url": "https://www.pokelite.fr/calendrier-de-sortie-du-jcc-pokemon-2027/" },
     { "titre": "Cardzia – calendrier déc. 2026 à mars 2027", "url": "https://blog.cardzia.fr/calendrier-sorties-pokemon/" }
@@ -29,6 +31,7 @@
    "fr": { "date": "2027-01-29", "statut": "estimé" },
    "en": { "date": "2027-01-29", "statut": "officiel" },
    "jp": { "date": "", "statut": "estimé" },
+   "image": "https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/1394196102-high-80jguq.jpg",
    "sources": [
     { "titre": "PokeGuardian", "url": "https://www.pokeguardian.com/3447074_pokemon-day-2027-collection-revealed" },
     { "titre": "ICv2", "url": "https://icv2.com/articles/news/view/63870/pokemon-day-2027-collection-hits-preorder" },
@@ -46,6 +49,7 @@
    "fr": { "date": "2027-02-12", "statut": "fuite" },
    "en": { "date": "2027-02-12", "statut": "officiel" },
    "jp": { "date": "", "statut": "estimé" },
+   "image": "https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/series/incrementals/2026/mega-rayquaza-ex-premium-tournament-collection/mega-rayquaza-ex-premium-tournament-collection-169-en.png",
    "sources": [
     { "titre": "Pokémon.com – fiche produit", "url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/mega-rayquaza-ex-premium-tournament-collection" },
     { "titre": "Wargamer", "url": "https://www.wargamer.com/pokemon-trading-card-game/mega-rayquaza-premium-tournament-collection" },
@@ -63,6 +67,7 @@
    "fr": { "date": "2027-02-06", "statut": "officiel" },
    "en": { "date": "2027-02-06", "statut": "officiel" },
    "jp": { "date": "2026-11-27", "statut": "officiel" },
+   "image": "https://mcdn.pokemon.com/pokemon-prod/image/upload/c_limit,w_1920/f_auto/v1/live/pcom-cms/static-assets/cms3/fr/img/trading-card-game/tiles/me/me07/announce/me07-169-fr.png",
    "sources": [
     { "titre": "Pokémon.com – annonce officielle", "url": "https://www.pokemon.com/fr/actualites/lextension-mega-evolution-poings-fluides-du-jcc-pokemon-arrive-le-6-fevrier-2027" },
     { "titre": "Pokékalos", "url": "https://www.pokekalos.fr/news/actualites-l-extension-jcc-mega-evolution-poings-fluides-arrive-le-6-fevrier-2027-2908.html" },
