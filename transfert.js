@@ -62,7 +62,10 @@ window.addEventListener('message', async e => {
 document.addEventListener('click', e => {
   if (e.target.closest('#mvNo')) { close(true); return; }
   if (e.target.closest('#mvGo')) {
-    win = window.open(PAGE, 'knb-transfert', 'width=480,height=560');
+    // iPhone/iPad (surtout l'appli ajoutée à l'écran d'accueil) : une fenêtre s'ouvrirait dans Safari, qui ne voit pas
+    // les données de l'appli ; on reste donc dans la même fenêtre (aller-retour par l'ancienne adresse)
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    win = ios || navigator.standalone || matchMedia('(display-mode: standalone)').matches ? null : window.open(PAGE, 'knb-transfert', 'width=480,height=560');
     if (win) say('Une petite fenêtre s\'est ouverte sur l\'ancienne adresse…');
     else { say('Passage par l\'ancienne adresse…'); location.href = PAGE + '#retour'; }   // fenêtre bloquée : aller-retour
   }
