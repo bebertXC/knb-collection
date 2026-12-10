@@ -1,24 +1,153 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "items": [
   {
-   "id": "saint-valentin-2027",
-   "nom_fr": "Coffret Saint-Valentin 2027",
-   "nom_en": "Valentine's Box 2027",
+   "id": "poings-fluides",
+   "nom_fr": "Méga-Évolution – Poings Fluides",
+   "nom_en": "Mega Evolution—Flowing Fists",
+   "nom_jp": "Aura Seeker",
+   "code": "ME07",
+   "type": "extension",
+   "resume": "Plus de 110 cartes (115 selon Pokécottage) menées par Méga-Lucario Z-ex, avec Méga-Absol Z, Méga-Carchacrok Z et Méga-Floréclat ; avant-premières dès le 23 janvier, sortie sur Live le 4 février. Produits FR : display, Coffret Dresseur d'élite (9 boosters, promo Riolu full art, 45 Énergies), tripack, blister et lot de 6 boosters ; PokeBeach avait d'abord annoncé le 5 février.",
+   "fr": {
+    "date": "2027-02-06",
+    "statut": "officiel"
+   },
+   "en": {
+    "date": "2027-02-06",
+    "statut": "officiel"
+   },
+   "jp": {
+    "date": "2026-11-27",
+    "statut": "officiel"
+   },
+   "sources": [
+    {
+     "titre": "Communiqué TPCi (FR)",
+     "url": "https://the-pokemon-company-international.prezly.com/les-pokemon-mega-evolution-z-font-leurs-debuts-dans-la-nouvelle-extension-du-jcc-pokemon-bientot-disponible-mega-evolution-poings-fluide"
+    },
+    {
+     "titre": "Pokékalos",
+     "url": "https://www.pokekalos.fr/news/actualites-l-extension-jcc-mega-evolution-poings-fluides-arrive-le-6-fevrier-2027-2908.html"
+    },
+    {
+     "titre": "PokeBeach",
+     "url": "https://www.pokebeach.com/2026/10/flowing-fists-pokemon-tcg-set-to-release-in-february-starring-mega-lucario-z-ex"
+    },
+    {
+     "titre": "Margxt – produits",
+     "url": "https://www.margxt.fr/pokemon-jcc-lextension-poings-fluides-se-devoile/"
+    },
+    {
+     "titre": "Saga Concepts",
+     "url": "https://sagaconcepts.com/blogs/blog/pokemon-tcg-flowing-fists-release-date-prerelease"
+    }
+   ],
+   "image": "https://mcdn.pokemon.com/pokemon-prod/image/upload/c_limit,w_1920/f_auto/v1/live/pcom-cms/static-assets/cms3/fr/img/trading-card-game/tiles/me/me07/announce/me07-169-fr.png"
+  },
+  {
+   "id": "30th-celebration-decembre",
+   "nom_fr": "Produits 30e anniversaire (Pokébox, classeurs)",
+   "nom_en": "30th Celebration ex Tins / Binder Collections",
    "nom_jp": "",
    "code": "",
    "type": "coffret",
-   "resume": "Coffret spécial Saint-Valentin avec des mini-boosters, listé par les boutiques et les sites spécialisés. Pas encore annoncé par Pokémon France ; une source donne le 27 janvier au lieu du 15.",
-   "fr": { "date": "2027-01-15", "statut": "fuite" },
-   "en": { "date": "2027-01-15", "statut": "officiel" },
-   "jp": { "date": "", "statut": "estimé" },
-   "image": "https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/series/incrementals/2027/valentines-box/valentines-box-169-en.png",
+   "resume": "Sortis le 4 décembre 2026 en EN : Pokébox à 21,99 $ avec 4 boosters et une promo Nymphali-ex ou Amphinobi-ex, et classeurs du 30e anniversaire retardés jusqu'à cette date. Pas de nouvelle extension FR en décembre.",
+   "fr": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "en": {
+    "date": "2026-12-04",
+    "statut": "officiel"
+   },
+   "jp": {
+    "date": "",
+    "statut": "estimé"
+   },
    "sources": [
-    { "titre": "Pokémon – Valentine’s Box (officiel, EN)", "url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/valentines-box" },
-    { "titre": "Pokécardex – calendrier FR 2027", "url": "https://www.pokecardex.com/forums/viewtopic.php?t=50526" },
-    { "titre": "Pokelite – calendrier 2027", "url": "https://www.pokelite.fr/calendrier-de-sortie-du-jcc-pokemon-2027/" },
-    { "titre": "Cardzia – calendrier déc. 2026 à mars 2027", "url": "https://blog.cardzia.fr/calendrier-sorties-pokemon/" }
-   ]
+    {
+     "titre": "PokeBeach – gamme",
+     "url": "https://www.pokebeach.com/2026/06/30th-celebration-full-english-product-lineup-revealed"
+    },
+    {
+     "titre": "PokeBeach – report des classeurs",
+     "url": "https://www.pokebeach.com/2026/09/30th-anniversary-binder-collections-delayed-until-december"
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "wonderful-waters-mini-tins",
+   "nom_fr": "",
+   "nom_en": "Wonderful Waters Mini Tins",
+   "nom_jp": "",
+   "code": "",
+   "type": "coffret",
+   "resume": "Mini Tins citées pour janvier 2027 par un seul blog de boutique ; contenu et date exacte inconnus.",
+   "fr": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "en": {
+    "date": "2027-01",
+    "statut": "fuite"
+   },
+   "jp": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "sources": [
+    {
+     "titre": "Rubygator",
+     "url": "https://rubygator.nl/en/blogs/news/pokemon-tcg-january-2027"
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "saint-valentin-2027",
+   "nom_fr": "Coffret Saint-Valentin 2027",
+   "nom_en": "Valentine's Box",
+   "nom_jp": "",
+   "code": "",
+   "type": "coffret",
+   "resume": "20 boosters Collect & Share de 3 cartes, 2 planches d'étiquettes De/Pour, boîte transformable en boîte aux lettres et 3 planches d'autocollants, 14,99 $. Le 27 janvier annoncé au départ par PokeBeach a été remplacé par la date officielle EN du 15 janvier ; date FR non revérifiée.",
+   "fr": {
+    "date": "2027-01-15",
+    "statut": "fuite"
+   },
+   "en": {
+    "date": "2027-01-15",
+    "statut": "officiel"
+   },
+   "jp": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "sources": [
+    {
+     "titre": "Pokémon.com (EN)",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/valentines-box"
+    },
+    {
+     "titre": "PokeGuardian",
+     "url": "https://www.pokeguardian.com/3429509_pokemon-tcg-valentine-s-box-revealed"
+    },
+    {
+     "titre": "PocketMonsters.net",
+     "url": "https://www.pocketmonsters.net/news/9677"
+    },
+    {
+     "titre": "GameRant (date initiale du 27 janvier)",
+     "url": "https://gamerant.com/pokemon-tcg-first-ever-valentines-day-set-january-2027/"
+    },
+    {
+     "titre": "JollyCards – calendrier FR",
+     "url": "https://jollycards.fr/pages/calendrier-des-sorties-pokemon"
+    }
+   ],
+   "image": "https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/series/incrementals/2027/valentines-box/valentines-box-169-en.png"
   },
   {
    "id": "journee-pokemon-2027",
@@ -27,16 +156,34 @@
    "nom_jp": "",
    "code": "",
    "type": "coffret",
-   "resume": "Petit coffret pour la Journée Pokémon (27 février) avec une carte promo Pikachu holo tamponnée et des boosters. Annoncé à 14,99 $ aux États-Unis ; la date française n'est pas encore officielle.",
-   "fr": { "date": "2027-01-29", "statut": "estimé" },
-   "en": { "date": "2027-01-29", "statut": "officiel" },
-   "jp": { "date": "", "statut": "estimé" },
-   "image": "https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/1394196102-high-80jguq.jpg",
+   "resume": "Promo Pikachu holo (issue d'Ascended Heroes) tamponnée Journée Pokémon, une pièce, 3 boosters et une carte à code Live, 14,99 $.",
+   "fr": {
+    "date": "2027-01-29",
+    "statut": "estimé"
+   },
+   "en": {
+    "date": "2027-01-29",
+    "statut": "officiel"
+   },
+   "jp": {
+    "date": "",
+    "statut": "estimé"
+   },
    "sources": [
-    { "titre": "PokeGuardian", "url": "https://www.pokeguardian.com/3447074_pokemon-day-2027-collection-revealed" },
-    { "titre": "ICv2", "url": "https://icv2.com/articles/news/view/63870/pokemon-day-2027-collection-hits-preorder" },
-    { "titre": "Palais des Goodies", "url": "https://www.palais-des-goodies.fr/blog/pokemon/jcc-pokemon-coffret-pokemon-day-2027-pikachu.html" }
-   ]
+    {
+     "titre": "PokeGuardian",
+     "url": "https://www.pokeguardian.com/3447074_pokemon-day-2027-collection-revealed"
+    },
+    {
+     "titre": "ScreenRant",
+     "url": "https://screenrant.com/pokemon-day-2027-collection-january-release/"
+    },
+    {
+     "titre": "Tilt",
+     "url": "https://tilt.app/blog/pokemon-day-2027-collection"
+    }
+   ],
+   "image": "https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/1394196102-high-80jguq.jpg"
   },
   {
    "id": "mega-rayquaza-tournoi-premium",
@@ -45,34 +192,34 @@
    "nom_jp": "",
    "code": "",
    "type": "coffret",
-   "resume": "Coffret joueur : 8 boosters, 65 protège-cartes et une boîte à deck Dragon Shield, une pièce, la promo Méga-Rayquaza-ex et une carte Rayquaza full art issue du set japonais. 49,99 $ aux États-Unis. En France, les dates relevées varient (31 janvier ou 12 février).",
-   "fr": { "date": "2027-02-12", "statut": "fuite" },
-   "en": { "date": "2027-02-12", "statut": "officiel" },
-   "jp": { "date": "", "statut": "estimé" },
-   "image": "https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/series/incrementals/2026/mega-rayquaza-ex-premium-tournament-collection/mega-rayquaza-ex-premium-tournament-collection-169-en.png",
+   "resume": "Promo holo Méga-Rayquaza-ex, 3 promos holo (Zinnia's Trust, Adventure Lantern, Mega Rayquaza Cap), Stade Legendary Summit en 2 cartes, 65 protège-cartes Dragon Shield, boîte à deck, pièce et 8 boosters, 49,99 $. D'abord prévu le 20 novembre 2026 ; date FR non revérifiée (31 janvier ou 12 février).",
+   "fr": {
+    "date": "2027-02-12",
+    "statut": "fuite"
+   },
+   "en": {
+    "date": "2027-02-12",
+    "statut": "officiel"
+   },
+   "jp": {
+    "date": "",
+    "statut": "estimé"
+   },
    "sources": [
-    { "titre": "Pokémon.com – fiche produit", "url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/mega-rayquaza-ex-premium-tournament-collection" },
-    { "titre": "Wargamer", "url": "https://www.wargamer.com/pokemon-trading-card-game/mega-rayquaza-premium-tournament-collection" },
-    { "titre": "Pokelite – calendrier 2027", "url": "https://www.pokelite.fr/calendrier-de-sortie-du-jcc-pokemon-2027/" }
-   ]
-  },
-  {
-   "id": "poings-fluides",
-   "nom_fr": "Méga-Évolution – Poings Fluides",
-   "nom_en": "Mega Evolution—Flowing Fists",
-   "nom_jp": "Aura Seeker",
-   "code": "ME07",
-   "type": "extension",
-   "resume": "Plus de 110 cartes menées par Méga-Lucario Z-ex : 5 Méga-Évolution ex, 11 illustrations rares et 6 illustrations spéciales rares. Avant-premières du 23 au 31 janvier ; désormais les extensions sortent le samedi. Produits : display, coffret Dresseur d'élite (9 boosters + promo Riolu) et, d'après les boutiques, un coffret Build & Battle vers le 20 février.",
-   "fr": { "date": "2027-02-06", "statut": "officiel" },
-   "en": { "date": "2027-02-06", "statut": "officiel" },
-   "jp": { "date": "2026-11-27", "statut": "officiel" },
-   "image": "https://mcdn.pokemon.com/pokemon-prod/image/upload/c_limit,w_1920/f_auto/v1/live/pcom-cms/static-assets/cms3/fr/img/trading-card-game/tiles/me/me07/announce/me07-169-fr.png",
-   "sources": [
-    { "titre": "Pokémon.com – annonce officielle", "url": "https://www.pokemon.com/fr/actualites/lextension-mega-evolution-poings-fluides-du-jcc-pokemon-arrive-le-6-fevrier-2027" },
-    { "titre": "Pokékalos", "url": "https://www.pokekalos.fr/news/actualites-l-extension-jcc-mega-evolution-poings-fluides-arrive-le-6-fevrier-2027-2908.html" },
-    { "titre": "PokeBeach", "url": "https://www.pokebeach.com/2026/11/flowing-fists-tcg-set-officially-revealed-for-february-full-product-lineup-revealed" }
-   ]
+    {
+     "titre": "Pokémon.com (EN)",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/mega-rayquaza-ex-premium-tournament-collection"
+    },
+    {
+     "titre": "PocketMonsters.net",
+     "url": "https://www.pocketmonsters.net/news/9672"
+    },
+    {
+     "titre": "Hobbiesville",
+     "url": "https://www.hobbiesville.com/products/pokemon-mega-rayquaza-ex-premium-tournament-collection-pre-order"
+    }
+   ],
+   "image": "https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/series/incrementals/2026/mega-rayquaza-ex-premium-tournament-collection/mega-rayquaza-ex-premium-tournament-collection-169-en.png"
   },
   {
    "id": "mega-x-mega-parade",
@@ -81,14 +228,34 @@
    "nom_jp": "MEGA x MEGA Parade",
    "code": "",
    "type": "set spécial",
-   "resume": "Set « High Class » japonais : boosters de 10 cartes avec une carte rare garantie, mené par Méga-Raichu X et Méga-Raichu Y. Une version occidentale en set spécial est attendue ensuite.",
-   "fr": { "date": "2027-03", "statut": "estimé" },
-   "en": { "date": "2027-03", "statut": "estimé" },
-   "jp": { "date": "2027-02-19", "statut": "fuite" },
+   "resume": "Set High Class : booster de 10 cartes à 550 ¥ avec une carte rare garantie, Méga-Raichu X et Y en vedette ; Méga-Darkrai-ex 217/165 et Méga-Rayquaza-ex 218/165 signalées par des boutiques (à prendre avec prudence). Pas encore officiel au Japon ; la sortie occidentale en mars n'est qu'une hypothèse de lecteur.",
+   "fr": {
+    "date": "2027-03",
+    "statut": "estimé"
+   },
+   "en": {
+    "date": "2027-03",
+    "statut": "estimé"
+   },
+   "jp": {
+    "date": "2027-02-19",
+    "statut": "fuite"
+   },
    "sources": [
-    { "titre": "PokeBeach", "url": "https://www.pokebeach.com/2026/08/mega-x-mega-parade-high-class-pokemon-tcg-set-to-release-in-february" },
-    { "titre": "Wargamer", "url": "https://www.wargamer.com/pokemon-trading-card-game/mega-x-mega-parade-raichu" }
-   ]
+    {
+     "titre": "PokeBeach",
+     "url": "https://www.pokebeach.com/2026/08/mega-x-mega-parade-high-class-pokemon-tcg-set-to-release-in-february"
+    },
+    {
+     "titre": "Fuji Card Shop",
+     "url": "https://www.fujicardshop.com/product/mega-x-mega-parade-booster-box-japanese/"
+    },
+    {
+     "titre": "RareCards",
+     "url": "https://rarecards.nl/en/blogs/tcg-blogs/mega-x-mega-parade-pre-order"
+    }
+   ],
+   "image": ""
   },
   {
    "id": "sets-ex-star-2027",
@@ -97,16 +264,70 @@
    "nom_jp": "Magma Heartbeat / Lightning Impact / Aurora Ripples",
    "code": "",
    "type": "extension",
-   "resume": "Début de la nouvelle série « ex★ » au Japon : trois sets de 66 cartes chacun (198 au total avant les rares secrètes), un par chien légendaire de Johto (Entei, Raikou, Suicune), sortis le même jour. En Occident, ils devraient être réunis en une seule extension ; Pokelite l'estime entre juin et août 2027.",
-   "fr": { "date": "", "statut": "estimé" },
-   "en": { "date": "", "statut": "estimé" },
-   "jp": { "date": "2027-05-21", "statut": "fuite" },
+   "resume": "Lancement de la série ex★ : 3 sets de 66 cartes (Entei, Raikou, Suicune) sortant le même jour. Le regroupement en une seule extension occidentale reste une spéculation.",
+   "fr": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "en": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "jp": {
+    "date": "2027-05-21",
+    "statut": "fuite"
+   },
    "sources": [
-    { "titre": "ScreenRant", "url": "https://screenrant.com/pokemon-tcg-new-sets-releasing-may-2027/" },
-    { "titre": "PokeBeach – taille des sets ex★", "url": "https://www.pokebeach.com/2026/11/pokemon-ex%E2%98%85-series-set-sizes-revealed-a-return-to-huge-sets" },
-    { "titre": "Pokelite – nouveautés 2027", "url": "https://www.pokelite.fr/nouveautes-jcc-pokemon-2027-series-ex%E2%98%86-dates-et-previsions/" },
-    { "titre": "Bill's Archive – calendrier", "url": "https://billsarchive.com/calendar.html" }
-   ]
+    {
+     "titre": "PokeBeach",
+     "url": "https://www.pokebeach.com/2026/11/magma-heartbeat-lightning-impact-and-aurora-ripples-to-launch-pokemon-ex%E2%98%85-series-in-may-2027"
+    },
+    {
+     "titre": "PokeTCGAlerts (X)",
+     "url": "https://x.com/PokeTCGAlerts/status/2127464551067066541"
+    },
+    {
+     "titre": "PortalTCG",
+     "url": "https://portaltcg.co.uk/blogs/news/pokemon-exstar-magma-heartbeat-lightning-impact-aurora-ripples-may-2027"
+    },
+    {
+     "titre": "Lv1 Gaming",
+     "url": "https://lv1gaming.com/pokemon-ex-star-tcg-huge-sets-2027/"
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "battle-start-decks-ex-star",
+   "nom_fr": "",
+   "nom_en": "",
+   "nom_jp": "Battle Start Decks",
+   "code": "",
+   "type": "deck",
+   "resume": "6 decks de 60 cartes à 1 800 ¥ lancés avec la série ex★ (Archéduc, Braségali, Oyacata, Dedenne, Charmilly, Lucario ; noms FR traduits par l'auteur du rapport). Des accessoires sur le thème Or et Argent sont aussi signalés par PortalTCG.",
+   "fr": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "en": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "jp": {
+    "date": "2027-05-21",
+    "statut": "fuite"
+   },
+   "sources": [
+    {
+     "titre": "PokeBeach",
+     "url": "https://www.pokebeach.com/2026/11/magma-heartbeat-lightning-impact-and-aurora-ripples-to-launch-pokemon-ex%E2%98%85-series-in-may-2027"
+    },
+    {
+     "titre": "PortalTCG",
+     "url": "https://portaltcg.co.uk/blogs/news/pokemon-exstar-magma-heartbeat-lightning-impact-aurora-ripples-may-2027"
+    }
+   ],
+   "image": ""
   }
  ]
 }
