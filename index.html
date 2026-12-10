@@ -114,6 +114,7 @@ html[data-game=op]{--ac:#e5484d;--ac2:#ff8589;--acs:rgba(229,72,77,.14);--acb:rg
 .tabs a[aria-current=page]{color:var(--tx);background:var(--s2);box-shadow:inset 0 -2px 0 var(--ac)}
 .tabs a[aria-current=page] .ico{color:var(--ac2)}
 .tabs .ts{display:none}
+.tabs .tl,.tabs .ts{flex:none;min-width:max-content}
 .tabs a .ico{width:18px;height:18px;flex:none}
 /* Onglets VIP (abonnement) : à droite, contour et texte holographiques */
 :root{--holo:linear-gradient(110deg,#ff7ac6,#ffcf6e 20%,#7dffc4 40%,#6ecbff 60%,#b78cff 80%,#ff7ac6)}
@@ -1532,7 +1533,7 @@ document.addEventListener('click',e=>{
 // Barre du haut : si un onglet (souvent « Vendre ») est coupé, on resserre par étapes (classes f1 à f4)
 (function fitBar(){
   const bar=document.querySelector('.appbar'),tabs=bar&&bar.querySelector('.tabs'),wide=matchMedia('(min-width:700.01px)');if(!tabs)return;
-  const cut=()=>{const w=bar.querySelector('.wrap');return tabs.scrollWidth>tabs.clientWidth+1||w.scrollWidth>w.clientWidth+1||[...tabs.children].some(a=>a.offsetParent&&a.scrollWidth>a.clientWidth+1)};
+  const cut=()=>{const w=bar.querySelector('.wrap');return tabs.scrollWidth>tabs.clientWidth+1||w.scrollWidth>w.clientWidth+1||[...tabs.querySelectorAll('a,.tl,.ts')].some(a=>a.offsetParent&&a.scrollWidth>a.clientWidth+1)};
   let busy=false;
   const fit=()=>{if(busy)return;busy=true;bar.classList.remove('f1','f2','f3','f4');
     if(wide.matches)for(let i=1;i<=4&&cut();i++)bar.classList.add('f'+i);

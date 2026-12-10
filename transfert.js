@@ -3,7 +3,7 @@
 // si rien n'est encore enregistré, on propose de récupérer ce qui est resté à l'ancienne
 // (bebertxc.github.io) : une petite fenêtre s'ouvre sur l'ancienne adresse et renvoie les données ici.
 const OLD = 'https://bebertxc.github.io';
-const PAGE = OLD + '/ma-collection-pokemon/transfert.html';
+const PAGE = OLD + '/ma-collection-pokemon/transfert.html?v=2';   // ?v : jamais une vieille copie en cache
 const DONE = 'transfert-fait';
 const NEW_SITE = /(^|\.)knbcollection\.com$/.test(location.hostname);
 
