@@ -594,6 +594,13 @@ a.shp-p:hover{border-color:#34d399}
 }
 @media(max-width:1100px){.tabs .desk{display:none}}
 @media(max-width:800px) and (min-width:700.01px){.gsw .gl{display:none}.gsw .gs{display:inline}.gsw>summary{padding:0 8px 0 10px;gap:4px;font-size:14px}.appbar .wrap{gap:10px}.appbar .tabs a{padding:8px 5px;gap:5px}}
+/* Barre du haut trop pleine (mesurée par fitBar) : on resserre par étapes pour que « Vendre » reste entier */
+@media(min-width:700.01px){
+  .appbar.f1 .brand-n{display:none}
+  .appbar.f2 .gsw .gl{display:none}.appbar.f2 .gsw .gs{display:inline}.appbar.f2 .gsw>summary{padding:0 8px 0 10px;gap:4px;font-size:14px}
+  .appbar.f3 .wrap{gap:10px}.appbar.f3 .tabs a{padding-left:5px;padding-right:5px;gap:5px}
+  .appbar.f4 .tabs a .ico{display:none}
+}
 @media(max-width:420px){.brand{gap:8px}.appbar .wrap{gap:8px}.gsw>summary{height:36px;padding:0 8px 0 12px;font-size:14px;gap:4px}.top-r{gap:6px}.find-btn{width:36px;height:36px}}
 @media(max-width:375px){.brand-tx b{font-size:13px;letter-spacing:.04em}}
 @media(max-width:345px){.brand-tx{display:none}}
@@ -1519,6 +1526,19 @@ document.addEventListener('click',e=>{
   try{localStorage.setItem('jeu',g)}catch(x){}
   location.reload();   // on recharge : chaque jeu a ses propres données
 });
+// Barre du haut : si un onglet (souvent « Vendre ») est coupé, on resserre par étapes (classes f1 à f4)
+(function fitBar(){
+  const bar=document.querySelector('.appbar'),tabs=bar&&bar.querySelector('.tabs'),wide=matchMedia('(min-width:700.01px)');if(!tabs)return;
+  const cut=()=>{const w=bar.querySelector('.wrap');return tabs.scrollWidth>tabs.clientWidth+1||w.scrollWidth>w.clientWidth+1||[...tabs.children].some(a=>a.offsetParent&&a.scrollWidth>a.clientWidth+1)};
+  let busy=false;
+  const fit=()=>{if(busy)return;busy=true;bar.classList.remove('f1','f2','f3','f4');
+    if(wide.matches)for(let i=1;i<=4&&cut();i++)bar.classList.add('f'+i);
+    requestAnimationFrame(()=>{busy=false})};
+  addEventListener('resize',fit);wide.addEventListener('change',fit);
+  if(document.fonts)document.fonts.ready.then(fit);
+  new MutationObserver(fit).observe(bar,{subtree:true,characterData:true,childList:true});
+  window.fitBar=fit;fit();
+})();
 window.APP={GAME,ico,loadIndex,loadBloc,loadSearch,SETS,PH,esc,eur,num,arr,fdate,offImg,cmLink,norm,shrink,get assets(){return assets},get EI(){return EI},get cards(){return cards},get summary(){return SUM}};
 route();
 }
