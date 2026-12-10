@@ -69,17 +69,15 @@ const total = p => (Number(p.nPk) || 0) + (Number(p.nOp) || 0);
 export function panel(u) {
   const on = mine.uid === u.uid ? mine.on : null;
   const link = location.origin + location.pathname + '#profil/' + u.uid;
-  return '<div class="panel pf-panel"><h3>' + I('search') + 'Profils des membres</h3>' +
-    '<p class="mute">Cherche un ami par son pseudo pour voir sa carte de visite.</p>' +
-    '<form id="pfSearch" class="pf-sf" autocomplete="off"><input id="pfQ" placeholder="Pseudo d\'un membre" maxlength="40"><button class="primary">' + I('search') + 'Chercher</button></form>' +
-    '<div id="pfRes" class="pf-res"></div>' +
+  return '<div class="panel pf-panel"><h3>' + I('user') + 'Mon profil public</h3>' +
+    '<p class="mute">Pour voir la carte d\'un ami, touche la loupe en haut de l\'écran et tape son pseudo.</p>' +
     '<div class="pf-me"><label class="chk"><input type="checkbox" id="pfVis"' + (on ? ' checked' : '') + (on === null ? ' disabled' : '') + '> Rendre mon profil visible</label>' +
     '<p class="mute">Les autres membres pourront trouver ta carte de visite avec ton pseudo' + (u.displayName ? ' (« ' + esc(u.displayName) + ' »)' : '') + ' : rang, niveau, photo, ancienneté et nombre de cartes. Jamais ton e-mail ni la valeur de ta collection.</p>' +
     (on ? '<div class="acts-h"><button type="button" id="pfShare">' + I('copy') + 'Copier le lien de mon profil</button></div><p class="mute pf-link">' + esc(link) + '</p>' : '') +
     '<p class="acc-msg" id="pfMsg"></p></div></div>';
 }
-function showResults(list) {
-  const box = $('#pfRes'); if (!box) return;
+function showResults(box, list) {
+  if (!box) return;
   box.innerHTML = list.length ? list.map(p =>
     '<button type="button" class="pf-it" data-pf="' + esc(p.uid) + '"><span class="pf-av">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : esc((p.pseudo || '?').charAt(0).toUpperCase())) + '</span>' +
     '<span class="pf-tx"><b>' + esc(p.pseudo || 'Membre') + '</b><small>' + total(p).toLocaleString('fr-FR') + ' carte' + (total(p) > 1 ? 's' : '') + '</small></span>' + I('arrow') + '</button>').join('')
@@ -112,16 +110,40 @@ async function openProfile(uid, known) {
   } catch (e) { b.innerHTML = '<p>' + esc(au.errText ? au.errText(e) : 'Impossible de charger ce profil.') + '</p>'; }
 }
 
+/* ---------- Fenêtre : chercher un membre (loupe de la barre du haut) ---------- */
+function openSearch() {
+  let d = $('#pfFind');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'pfFind'; d.className = 'pf-dlg';
+    d.innerHTML = '<div class="dh"><h2>Chercher un membre</h2><button type="button" data-pf-x aria-label="Fermer">' + I('x') + '</button></div><div class="cbody" id="pfFindB"></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', e => { if (e.target.closest('[data-pf-x]') || e.target === d) d.close(); });
+  }
+  const b = $('#pfFindB'), au = AU();
+  if (!au || !au.user) {
+    b.innerHTML = '<p>Connecte-toi pour chercher les profils des membres.</p><div class="acts-h"><a class="btn primary" href="#compte" data-pf-x>' + I('user') + 'Se connecter</a></div>';
+  } else if (!b.querySelector('.pf-sf')) {
+    b.innerHTML = '<p class="mute">Tape le pseudo d\'un ami (ou son début) pour voir sa carte de visite.</p>' +
+      '<form class="pf-sf" autocomplete="off"><input name="q" type="search" placeholder="Pseudo d\'un membre" maxlength="40" aria-label="Pseudo d\'un membre"><button class="primary">' + I('search') + 'Chercher</button></form>' +
+      '<div class="pf-res"></div>' +
+      (mine.on ? '' : '<p class="mute pf-hint">Pour que tes amis te trouvent aussi, coche « Rendre mon profil visible » dans <a href="#compte" data-pf-x>Mon compte</a>.</p>');
+  }
+  if (!d.open) d.showModal();
+  const q = b.querySelector('input[name=q]'); if (q) { q.focus(); q.select(); }
+}
+document.addEventListener('click', e => { if (e.target.closest('#tFind')) openSearch(); });
+window.addEventListener('auth-change', () => { const b = $('#pfFindB'); if (b) b.innerHTML = ''; });
+
 /* ---------- Événements ---------- */
 document.addEventListener('submit', async e => {
-  if (e.target.id !== 'pfSearch') return; e.preventDefault();
-  const q = $('#pfQ').value; const box = $('#pfRes'); if (!norm(q)) return;
+  if (!e.target.classList.contains('pf-sf')) return; e.preventDefault();
+  const q = e.target.elements.q.value, box = e.target.nextElementSibling; if (!norm(q)) return;
   box.innerHTML = '<p class="stl">Recherche…</p>';
-  try { showResults(await search(q)); } catch (err) { box.innerHTML = '<p class="acc-msg err">' + esc(AU().errText(err)) + '</p>'; }
+  try { showResults(box, await search(q)); } catch (err) { box.innerHTML = '<p class="acc-msg err">' + esc(AU().errText(err)) + '</p>'; }
 });
 document.addEventListener('click', async e => {
   const it = e.target.closest('[data-pf]');
-  if (it) { const l = ($('#pfRes') || {})._list || []; openProfile(it.dataset.pf, l.find(x => x.uid === it.dataset.pf)); return; }
+  if (it) { const l = (it.closest('.pf-res') || {})._list || []; openProfile(it.dataset.pf, l.find(x => x.uid === it.dataset.pf)); return; }
   if (e.target.closest('#pfShare')) {
     const u = AU().user, link = location.origin + location.pathname + '#profil/' + u.uid;
     try { await navigator.clipboard.writeText(link); $('#pfMsg').textContent = 'Lien copié : envoie-le à tes amis.'; $('#pfMsg').className = 'acc-msg ok'; }
@@ -151,5 +173,5 @@ window.addEventListener('auth-change', async () => {
   window.dispatchEvent(new Event('profils-ready'));
 });
 window.addEventListener('stats-change', () => { const u = AU() && AU().user; if (u) publish(u); });
-window.PROFILS = { openProfile, publish, _test: { search, asUser } };
+window.PROFILS = { openProfile, openSearch, publish, _test: { search, asUser } };
 window.addEventListener('profil-change', () => { const u = AU() && AU().user; if (u && mine.on) publish(u, true); });

@@ -367,6 +367,11 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 /* ---------- Mon compte ---------- */
 .acct-btn{display:inline-flex;align-items:center;gap:10px;margin-left:0;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--bd);background:var(--s1);color:var(--tx2);text-decoration:none;font-size:14px;font-weight:550;white-space:nowrap;flex:none;transition:background .15s,border-color .15s}
 .acct-btn:hover{background:var(--s2);border-color:var(--bd2);color:var(--tx)}
+.top-r{display:flex;align-items:center;gap:8px;flex:none}
+.find-btn{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid var(--bd);background:var(--s1);color:var(--tx2);flex:none}
+.find-btn:hover{background:var(--s2);border-color:var(--bd2);color:var(--tx)}
+.find-btn .ico{width:18px;height:18px}
+.pf-hint{margin-top:10px;font-size:13px}
 .acct-btn[aria-current=page]{border-color:var(--acb);color:var(--tx)}
 .acct-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--s3);color:var(--tx2);font-size:13px;font-weight:700;flex:none}
 .acct-av .ico{width:16px;height:16px}
@@ -594,7 +599,7 @@ a.shp-p:hover{border-color:#34d399}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .appbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(11,12,21,.96)}
   .appbar .wrap{height:56px}
-  .acct-btn{margin-left:auto}
+  .top-r{margin-left:auto}
   .brand-tx{display:flex}
   .brand-n{display:block}.gsw .gl{display:inline}.gsw .gs{display:none}.gsw>summary{margin-top:2px}
   .home-hero{padding:22px}.home-hero h1{font-size:24px}
@@ -696,7 +701,8 @@ a.shp-p:hover{border-color:#34d399}
       <a href="#boutique" id="tShop" class="desk"><svg class="ico"><use href="#i-shop"/></svg><span class="tl">Boutique</span><span class="ts">Boutique</span></a>
       <a href="#vendre" id="tVen" class="vip" title="Réservé aux membres VIP"><svg class="ico"><use href="#i-tag"/></svg><span class="tl">Vendre</span><span class="ts">Vendre</span><b class="vip-p">VIP</b></a>
     </nav>
-    <a href="#compte" id="tAcc" class="acct-btn" aria-label="Mon compte"><span class="acct-av" id="accAv"><svg class="ico"><use href="#i-user"/></svg></span><span class="acct-l" id="accL">Se connecter</span></a>
+    <div class="top-r"><button type="button" id="tFind" class="find-btn" aria-label="Chercher un membre" title="Chercher un membre"><svg class="ico"><use href="#i-search"/></svg></button>
+    <a href="#compte" id="tAcc" class="acct-btn" aria-label="Mon compte"><span class="acct-av" id="accAv"><svg class="ico"><use href="#i-user"/></svg></span><span class="acct-l" id="accL">Se connecter</span></a></div>
   </div>
 </header>
 <section class="summary" aria-label="Résumé de la collection">
