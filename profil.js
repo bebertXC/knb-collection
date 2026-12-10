@@ -15,6 +15,9 @@ export const RANKS = [
   { id: 'platine', nom: 'Platine', niv: 14 },
   { id: 'diamant', nom: 'Diamant', niv: 20 }
 ];
+// Créateur du site : rang Diamant d'office (identifiant de compte Firebase, jamais l'e-mail)
+export const CREATEURS = ['D3bBcCNPZLRhCBozTn9ptqRRTqK2'];
+export const isCreator = u => !!(u && CREATEURS.includes(u.uid));
 export const xpFor = L => 10 * L * (L - 1);
 export const levelOf = xp => { let L = 1; while (xpFor(L + 1) <= xp) L++; return L; };
 
@@ -61,6 +64,7 @@ function toast(t) {
 export function rankOf(u, now = new Date()) {
   const x = xpOf(u, now), niv = levelOf(x.total);
   let i = 0; RANKS.forEach((r, k) => { if (niv >= r.niv) i = k; });
+  if (isCreator(u)) i = RANKS.length - 1;
   const a = xpFor(niv), b = xpFor(niv + 1);
   return { r: RANKS[i], lvl: i + 1, next: RANKS[i + 1] || null, niv, xp: x, a, b, pct: Math.max(0, Math.min(100, (x.total - a) / (b - a) * 100)) };
 }
@@ -130,7 +134,7 @@ export function card(u, nCartes) {
     '<span class="rc-hw"><span class="rc-hx"><span class="rc-ph">' + (p ? '<img src="' + esc(p) + '" alt="">' : '<span>' + esc(nm.charAt(0).toUpperCase()) + '</span>') + '</span></span>' +
     '<span class="rc-lvl">NIV. ' + k.niv + '</span></span>' +
     '<span class="rc-nm">' + esc(nm.toUpperCase()) + '</span>' +
-    '<span class="rc-dp">Membre depuis ' + esc(since) + '</span>' +
+    '<span class="rc-dp">' + (isCreator(u) ? 'Créateur du site · depuis ' : 'Membre depuis ') + esc(since) + '</span>' +
     '<span class="rc-st"><b>' + esc((nCartes || 0).toLocaleString('fr-FR')) + '</b>' + (nCartes > 1 ? 'cartes' : 'carte') + '</span>' +
     '<span class="rc-pg"><i style="width:' + Math.round(k.pct) + '%"></i></span>' +
     '</div></div>' + gems + '</div>';
