@@ -29,12 +29,14 @@ jobs:
         shell: pwsh
         continue-on-error: true   # sans adresse, l'app ouvre la recherche Cardmarket
         run: ./tools/cmlinks.ps1 -Max 6000
-      - name: Calendrier des sorties (si la cle Claude est configuree)
+      - name: Calendrier des sorties (le lundi, si la cle Claude est configuree)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         continue-on-error: true
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then echo "Pas de cle ANTHROPIC_API_KEY : calendrier non mis a jour."; exit 0; fi
+          # une fois par semaine (le lundi), ou quand on lance la mise a jour a la main
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" != "1" ]; then echo "Calendrier : mis a jour le lundi seulement."; exit 0; fi
           npm install --no-save --no-package-lock --silent @anthropic-ai/sdk zod
           node tools/sorties.mjs
       - name: Publier si quelque chose a change
