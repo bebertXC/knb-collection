@@ -36,7 +36,7 @@ function profile(u) {
     '<small>' + (u.displayName ? esc(u.email) + ' · ' : '') + esc(since(u)) + '</small>' +
     '<div class="acc-xp"><div class="acc-xph"><span>Niveau ' + k.niv + '</span><span>' + f(k.xp.total - k.a) + ' / ' + f(k.b - k.a) + ' XP</span><span>Niveau ' + (k.niv + 1) + '</span></div>' +
     '<span class="acc-xpb"><i style="width:' + Math.round(k.pct) + '%"></i></span>' +
-    '<small>' + f(k.xp.total) + ' XP au total : ' + f(k.xp.anc) + ' d\'ancienneté + ' + f(k.xp.vendre) + ' avec Vendre</small></div>' +
+    '<small>' + f(k.xp.total) + ' XP au total : ' + f(k.xp.anc) + ' d\'ancienneté + ' + f(k.xp.vendre) + ' avec Vendre' + (k.xp.crea ? ' + ' + f(k.xp.crea) + ' de bonus créateur' : '') + '</small></div>' +
     '<p class="acc-nx">' + nxt + '</p>' +
     '<ol class="acc-rl">' + RANKS.map((r, i) => '<li class="' + (i < k.lvl ? 'on' : '') + '"><span class="rk-' + r.id + '">' + esc(r.nom) + '</span><small>niveau ' + r.niv + '</small></li>').join('') + '</ol>' +
     '<details class="acc-how"><summary>Comment gagner de l\'XP</summary><ul>' +

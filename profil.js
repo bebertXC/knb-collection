@@ -35,7 +35,9 @@ const xpSave = (uid, s) => { try { localStorage.setItem(XKEY(uid), JSON.stringif
 export function xpOf(u, now = new Date()) {
   const jours = Math.max(0, Math.floor((now - created(u)) / 864e5));
   const vendre = xpStore(u.uid).v;
-  return { jours, anc: jours * XP.jour, vendre, total: jours * XP.jour + vendre };
+  const base = jours * XP.jour + vendre;
+  const crea = isCreator(u) ? Math.max(0, xpFor(20) - base) : 0;   // créateur : au moins le niveau 20
+  return { jours, anc: jours * XP.jour, vendre, crea, total: base + crea };
 }
 
 // Ajoute de l'XP gagnée avec Vendre (plafond par jour). cap=false pour le rattrapage des anciennes annonces.
