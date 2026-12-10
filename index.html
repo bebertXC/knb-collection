@@ -1151,10 +1151,12 @@ async function refreshPrices(){
 async function fixLinks(){
   // liens créés automatiquement par les anciennes versions : adresse devinée, ou recherche
   // et liens directs « ?idProduct= », que Cardmarket refuse sans connexion
-  const bad=c=>{const l=String(c.link||'');return /cardmarket\.com\/fr\/Pokemon\/Products\/(?!Search)[^?]+\?language=2$/.test(l)||
-    /^https:\/\/www\.cardmarket\.com\/fr\/(Pokemon|OnePiece)\/Products\?idProduct=\d+$/.test(l)};
-  const todo=[...ITEMS.values()].filter(inGame).filter(bad);if(!todo.length)return;
-  await loadIndex();
+  // -> recalculés : page exacte de la carte quand on la connaît, sinon recherche dans la série.
+  // Une recherche est retentée une fois par mise à jour des données (les adresses exactes arrivent chaque nuit).
+  const auto=l=>/^https:\/\/www\.cardmarket\.com\/fr\/(Pokemon|OnePiece)\/Products[\/?]/.test(l);
+  const cand=[...ITEMS.values()].filter(inGame).filter(c=>auto(String(c.link||'')));if(!cand.length)return;
+  await loadIndex();const day=EI.updated||'';
+  const todo=cand.filter(c=>c.lk===undefined||(!/\/Products\/Singles\//.test(c.link)&&c.lk!==day));if(!todo.length)return;
   const rows=todo.some(c=>c.kind!=='sealed'&&c.tcg)?new Map((await loadSearch()).map(r=>[r.i,r])):new Map();
   for(const c of todo){
     let l='';
@@ -1164,7 +1166,7 @@ async function fixLinks(){
         if(m){const set=(await loadBloc(m.b.id)).find(x=>x.id===r.s),card=set&&set.cards.find(x=>x.i===c.tcg);if(card)l=cmLink(card)}}
     }catch(e){}
     if(!l)l=cmUrl(c.name);
-    if(l!==c.link)await ucol.doc(c.id).update({link:l});
+    await ucol.doc(c.id).update({link:l,lk:day});
   }
 }
 
@@ -1198,9 +1200,11 @@ const arr=v=>Array.isArray(v)?v.filter(x=>x!=null&&x!==''):(v?[v]:[]);
 const orb=t=>'<span class="en" title="'+esc(t)+'" style="background:'+(TC[t]||'#888')+'">'+esc(String(t||'?').charAt(0))+'</span>';
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const cmUrl=n=>'https://www.cardmarket.com/fr/'+CMG+'/Products/Search?searchString='+encodeURIComponent(String(n||'').replace(/[‐-―−]/g,'-').replace(/\s+/g,' ').trim());
-/* Cardmarket : le lien direct « Products?idProduct= » demande d'être connecté (« please login and retry ») :
-   on ouvre la recherche publique sur le nom Cardmarket de la carte (toutes ses versions s'affichent) */
-const cmLink=c=>cmUrl(c.q||c.n);
+/* Cardmarket : le lien direct « Products?idProduct= » demande d'être connecté (« please login and retry »).
+   Page exacte de la carte quand son adresse est connue (champ u, tools/cmlinks.ps1), offres en français ;
+   sinon recherche sur le nom Cardmarket, limitée à l'extension de la carte (champ x) */
+const cmLink=c=>/^[\w.-]+\/[\w.-]+$/.test(c.u||'')?'https://www.cardmarket.com/fr/'+CMG+'/Products/Singles/'+c.u+'?language=2'
+  :cmUrl(c.q||c.n)+(c.x?'&idExpansion='+Number(c.x):'');
 const est=t=>{$('#est').textContent=t||''};
 let EI=null,SR=null,srLoading=null,cur=null,cardCur=null,ev={mode:'home'},fR='',fT='',fO='',sTimer=0,addMode=false;
 function startAdd(){

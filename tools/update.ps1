@@ -164,7 +164,7 @@ $named = 0
 foreach ($bid in $blocData.Keys) {
   foreach ($s in $blocData[$bid]) {
     foreach ($c in @($s.cards)) {
-      Set-Prop $c 'u' $null
+      # (le champ u, adresse exacte de la carte sur Cardmarket, est tenu par tools/cmlinks.ps1)
       if (-not $c.cm) { continue }
       $m = $cat[[int64]$c.cm]; if (-not $m) { continue }
       $nm = ('"' + $m.Groups[2].Value + '"' | ConvertFrom-Json)

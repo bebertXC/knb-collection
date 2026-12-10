@@ -15,7 +15,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Telecharger les nouvelles cotes et series
@@ -25,6 +25,10 @@ jobs:
         shell: pwsh
         continue-on-error: true   # un souci cote One Piece ne bloque pas la mise a jour Pokemon
         run: ./tools/onepiece.ps1
+      - name: Adresses exactes des cartes sur Cardmarket
+        shell: pwsh
+        continue-on-error: true   # sans adresse, l'app ouvre la recherche Cardmarket
+        run: ./tools/cmlinks.ps1 -Max 6000
       - name: Calendrier des sorties (si la cle Claude est configuree)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -37,7 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data tools/en.json
+          git add -A data tools/en.json tools/cmlinks.json
           if git diff --cached --quiet; then
             echo "Rien de nouveau."
           else

@@ -541,7 +541,7 @@ async function pick(i) {
     id: 'v' + Date.now().toString(36), created: Date.now(), statut: 'pret',
     tcg: c.i, n: c.n, l: c.l, off: OP ? '' : f.set.official || '', set: f.set.name, bloc: f.bloc.name, r: c.r || '',
     vs, variante: vs.length === 1 ? vs[0] : (vs.includes('Normale') ? 'Normale' : vs[0] || ''),
-    img: c.img || '', cm: c.cm || 0, q: c.q || '', cote: c.p || c.p30 || 0, cote30: c.p30 || 0, low: c.pl || 0,
+    img: c.img || '', cm: c.cm || 0, q: c.q || '', u: c.u || '', x: c.x || 0, cote: c.p || c.p30 || 0, cote30: c.p30 || 0, low: c.pl || 0,
     etat: 'nm', note: '', photo
   };
   if (OP) { d.game = 'op'; if (/parallèle/.test(d.r)) d.variante = 'Parallèle'; }
@@ -553,10 +553,11 @@ async function pick(i) {
 }
 function drawEdit() {
   const d = drafts.find(x => x.id === view.id); if (!d) { view = { mode: 'list' }; return drawList(); }
-  // annonces d'avant : on retrouve le nom Cardmarket de la carte pour le lien de recherche
-  if (!d.q && d.tcg && !d.qTry) {
-    d.qTry = 1;
-    rowsOf([d.tcg]).then(rs => rs[0] && cardFull(rs[0])).then(f => { if (f && f.c.q) { d.q = f.c.q; save(); if (view.id === d.id) draw(); } }).catch(() => { });
+  // annonces d'avant : on retrouve l'adresse Cardmarket exacte de la carte (ou son nom, pour la recherche)
+  const day = (A().EI && A().EI.updated) || '';   // réessayé à chaque nouvelle mise à jour des données
+  if (!d.u && d.tcg && d.qTry !== day) {
+    d.qTry = day;
+    rowsOf([d.tcg]).then(rs => rs[0] && cardFull(rs[0])).then(f => { if (f && (f.c.q || f.c.u)) { d.q = f.c.q || d.q; d.u = f.c.u || ''; d.x = f.c.x || 0; save(); if (view.id === d.id) draw(); } }).catch(() => { });
   }
   const { title, desc } = texts(d);
   const sug = suggest(d);
