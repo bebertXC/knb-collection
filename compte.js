@@ -2,6 +2,7 @@
 // La connexion Firebase est gérée par classeurs.js (window.AUTH).
 import { card, rankOf, photo, setPhoto, syncPhoto, RANKS, XP, xpFor } from './profil.js';
 import { panel, loadMine, publish } from './profils.js';
+import { panel as svgPanel } from './sauvegarde.js';
 const A = () => window.APP;
 const AU = () => window.AUTH;
 const $ = s => document.querySelector(s);
@@ -71,7 +72,7 @@ function draw() {
     '<div class="acc-grid">' +
 
     // Carte de visite, puis recherche des profils des membres
-    profile(u) + panel(u) +
+    profile(u) + panel(u) + svgPanel() +
 
     // Identifiants
     '<div class="panel"><h3>' + I('user') + 'Identifiants</h3>' +
@@ -106,6 +107,7 @@ function draw() {
     '<div class="panel"><h3>' + I('logout') + 'Changer d\'utilisateur</h3><p class="mute">Déconnecte-toi pour qu\'une autre personne puisse se connecter à son propre compte sur cet appareil. Les annonces de Vendre et les classeurs sont propres à chaque compte.</p>' +
     '<button type="button" data-auth="out">' + I('logout') + 'Se déconnecter</button></div>' +
     '</div>';
+  window.dispatchEvent(new Event('acc-drawn'));
 }
 
 /* ---------- Actions ---------- */
