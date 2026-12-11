@@ -262,6 +262,9 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 .atk p{font-size:14px;color:var(--tx2)}
 .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r2);padding:14px 16px}
 .price span{display:block;font-size:11px;color:var(--tx3);font-weight:550;text-transform:uppercase;letter-spacing:.05em}
+.pch{margin:12px 0;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r2);padding:12px 14px 8px}.pch-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;margin-bottom:6px}.pch-n{font-size:12px;margin:4px 0 2px}
+.pchart{display:block;width:100%;height:auto}.pchart text{fill:var(--tx3);font-size:10px;font-variant-numeric:tabular-nums}.pchart .pg{stroke:var(--bd);stroke-width:1;stroke-dasharray:3 4}
+.card .rng{font-size:12px;margin-top:2px}.card .rng b{color:var(--tx2);font-weight:600}
 .price b{font-size:20px;font-weight:650;white-space:nowrap}
 .price div:first-child b{color:var(--ac2)}
 .price p{grid-column:1/-1;font-size:12px;color:var(--tx3)}
@@ -997,7 +1000,8 @@ function drawGrid(k){
       '<p class="meta">'+esc((S?[c.set]:[c.set,c.num&&'n° '+c.num,gLab(c)||c.cond]).filter(Boolean).join(' · '))+'</p>'+
       '<div class="row"><span>Payé '+esc(eur(c.buy))+'</span><span class="'+cls(g)+'">'+esc(sgn(g))+(num(c.buy)?' ('+esc(pct(p))+')':'')+'</span></div>'+
       '<p class="meta" style="font-size:13px">'+(isG(c)?'Valeur '+esc(gLab(c))+(c.gvalDate?' du '+esc(fdate(c.gvalDate)):''):hasFr?'Prix FR en vente, relevé le '+esc(fdate(c.frDate)):(c.valueDate?'Cote toutes langues du '+esc(fdate(c.valueDate))+' · prix FR à relever':'Prix non renseigné')+(c.grader&&!isG(c)?' · cote de la carte non gradée':''))+tr+'</p>'+
-      '<div class="acts">'+(c.grader&&c.cert&&CERT[c.grader]?'<button type="button" data-cert="'+esc(c.id)+'" title="Vérifier le certificat sur le site officiel">Certificat</button>':'')+(link?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Cardmarket</a>':'')+
+      (!S&&!isG(c)&&(num(c.lo)>0||num(c.m30)>0)?'<p class="meta rng">Fourchette Cardmarket : <b>'+esc(eur(c.lo||c.value))+'</b> (plus bas) · <b>'+esc(eur(c.value))+'</b> (tendance) · <b>'+esc(eur(c.m30||c.value))+'</b> (moy. 30 j)</p>':'')+
+      '<div class="acts">'+(!S&&c.tcg?'<button type="button" data-curve="'+esc(c.tcg)+'" title="Évolution de la cote">Courbe</button>':'')+(c.grader&&c.cert&&CERT[c.grader]?'<button type="button" data-cert="'+esc(c.id)+'" title="Vérifier le certificat sur le site officiel">Certificat</button>':'')+(link?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Cardmarket</a>':'')+
         (canWrite?(c.grader?'':'<button type="button" class="'+(hasFr?'':'cmb')+'" data-fr="'+esc(c.id)+'">Prix FR</button>')+'<button type="button" data-e="'+esc(c.id)+'">Modifier</button>':'')+'</div></div>'+
     '</article>';
   }).join('');
@@ -1095,6 +1099,9 @@ $('#x').addEventListener('click',()=>$('#dlg').close());
 $('#cancel').addEventListener('click',()=>$('#dlg').close());
 $('#add').addEventListener('click',()=>startAdd());
 $('#padd').addEventListener('click',()=>startSAdd());
+async function openCurve(tcg){
+  try{const r=(await loadSearch()).find(x=>x.i===tcg);if(r){await loadIndex();await showCard(r.i,r.s);setTimeout(()=>{const b=document.getElementById('pchart');if(b)b.scrollIntoView({block:'center'})},400)}}catch(e){st("La courbe n'a pas pu se charger.")}
+}
 function openCert(c){
   const u=CERT[c.grader](c.cert),direct=c.grader==='PSA'||c.grader==='CGC';
   try{navigator.clipboard&&navigator.clipboard.writeText(c.cert)}catch(e){}
@@ -1103,6 +1110,7 @@ function openCert(c){
 }
 ['#grid','#sgrid'].forEach(g=>$(g).addEventListener('click',e=>{
   const k=e.currentTarget.dataset.kind,L=list(k);
+  const cu=e.target.closest('[data-curve]');if(cu){openCurve(cu.dataset.curve);return}
   const ce=e.target.closest('[data-cert]');if(ce){const c=L.find(x=>x.id===ce.dataset.cert);if(c)openCert(c);return}
   const f=e.target.closest('[data-fr]');if(f){openFr(L.find(c=>c.id===f.dataset.fr),k);return}
   const b=e.target.closest('[data-e]');if(!b)return;open(k,L.find(c=>c.id===b.dataset.e))}));
@@ -1203,13 +1211,15 @@ async function refreshPrices(){
   if(!tcgIds&&!spIds)return;
   await loadIndex();
   const P=new Map();
-  if(tcgIds){for(const r of await loadSearch())P.set('c:'+r.i,r.p)}
+  const RG=new Map();
+  if(tcgIds){for(const r of await loadSearch()){P.set('c:'+r.i,r.p);RG.set('c:'+r.i,r)}}
   if(spIds){for(const p of await loadSealed())P.set('s:'+p.i,spP(p))}
   let n=0;
   for(const c of [...ITEMS.values()].filter(inGame)){
     const k=c.kind==='sealed'?(c.cmId?'s:'+c.cmId:''):(c.tcg?'c:'+c.tcg:'');if(!k||!P.has(k))continue;
-    const v=num(P.get(k));if(!(v>0)||(v===num(c.value)&&c.valueDate===EI.updated))continue;
-    const p={value:v,valueDate:EI.updated};
+    const v=num(P.get(k)),rg=RG.get(k),lo=rg&&num(rg.pl)>0?num(rg.pl):num(c.lo),m30=rg&&num(rg.p30)>0?num(rg.p30):num(c.m30);
+    if(!(v>0)||(v===num(c.value)&&c.valueDate===EI.updated&&lo===num(c.lo)&&m30===num(c.m30)))continue;
+    const p={value:v,valueDate:EI.updated};if(lo)p.lo=lo;if(m30)p.m30=m30;
     if(!(num(c.fr)>0)&&!isG(c)&&v!==num(c.value)){const h=Array.isArray(c.hist)?c.hist.slice():[];h.push({d:EI.updated,v});p.hist=h.slice(-60)}
     await ucol.doc(c.id).update(p);n++;
   }
@@ -1293,7 +1303,7 @@ async function loadIndex(){
 function loadBloc(id){if(!BL.has(id))BL.set(id,getJSON(DP+encodeURIComponent(id)+'.json').catch(e=>{BL.delete(id);throw e}));return BL.get(id)}
 function loadSearch(){
   if(SR)return Promise.resolve(SR);
-  if(!srLoading)srLoading=getJSON(DP+'search.json').then(a=>{SR=a.map(r=>({i:r[0],n:r[1],s:r[2],l:String(r[3]),r:r[4],p:r[5],k:norm(r[1]+(OP?' '+r[3]:''))}));return SR}).catch(e=>{srLoading=null;throw e});
+  if(!srLoading)srLoading=getJSON(DP+'search.json').then(a=>{SR=a.map(r=>({i:r[0],n:r[1],s:r[2],l:String(r[3]),r:r[4],p:r[5],pl:r[6]||0,p30:r[7]||0,k:norm(r[1]+(OP?' '+r[3]:''))}));return SR}).catch(e=>{srLoading=null;throw e});
   return srLoading;
 }
 function owned(){const m=new Map();for(const c of cards)if(c.tcg)m.set(c.tcg,(m.get(c.tcg)||0)+Math.max(1,num(c.qty)));return m}
@@ -1354,6 +1364,46 @@ async function doSearch(){
   $('#emain').innerHTML='<div class="elist" style="margin-top:4px">'+sh.map(x=>{const m=SETS.get(x.s);return row(x,x.s,own,(m?m.s.name:x.s)+(x.r?' · '+x.r:''))}).join('')+'</div>';
 }
 
+/* ---------- Graphique d'évolution de la cote ---------- */
+const HI=new Map();
+function loadHist(sid){const k=DP+'hist/'+String(sid).replace(/[^\w.-]/g,'_')+'.json';if(!HI.has(k))HI.set(k,getJSON(k).catch(()=>null));return HI.get(k)}
+// pts : [{x: nombre (jours), v: €, lab: texte de l'axe}]
+function chartSvg(pts){
+  const W=320,H=150,R=10,T=12,B=26,xs=pts.map(p=>p.x),vs=pts.map(p=>p.v);
+  let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<hi*.04){const m=(hi+lo)/2||1;lo=m*.96;hi=m*1.04}
+  const L=10+Math.max(...[hi,lo].map(v=>eur(v).length))*5.6;
+  const x0=Math.min(...xs),x1=Math.max(...xs)||1,X=x=>L+(x1===x0?(W-L-R)/2:(x-x0)/(x1-x0)*(W-L-R)),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  const line=pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
+  const area=line+' L'+X(pts[pts.length-1].x).toFixed(1)+' '+(H-B)+' L'+X(pts[0].x).toFixed(1)+' '+(H-B)+' Z';
+  const up=vs[vs.length-1]>=vs[0],col=up?'#34d399':'#f87171';
+  const lab=[pts[0],pts[pts.length-1]].concat(pts.length>3?[pts[Math.floor(pts.length/2)]]:pts.slice(1,-1));
+  return '<svg class="pchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution de la cote">'+
+    '<defs><linearGradient id="pcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".28"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'+
+    [hi,(hi+lo)/2,lo].map(v=>'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" class="pg"/><text x="'+(L-6)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end">'+esc(eur(v))+'</text>').join('')+
+    '<path d="'+area+'" fill="url(#pcg)"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+
+    pts.map(p=>'<circle cx="'+X(p.x).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(pts.length>20?2:3.2)+'" fill="'+col+'"><title>'+esc(p.lab+' : '+eur(p.v))+'</title></circle>').join('')+
+    lab.map((p,i)=>'<text x="'+X(p.x).toFixed(1)+'" y="'+(H-8)+'" text-anchor="'+(p===pts[0]?'start':p===pts[pts.length-1]?'end':'middle')+'">'+esc(p.lab)+'</text>').join('')+
+  '</svg>';
+}
+const dDays=d=>Date.parse(d+'T00:00:00Z')/864e5;
+const dLab=d=>{const t=new Date(d+'T00:00:00Z');return t.toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'})};
+async function chartBox(c,sid){
+  const box=document.getElementById('pchart');if(!box)return;
+  const h=await loadHist(sid);if(!box.isConnected)return;
+  let pts=[],note='';
+  if(h&&h.c&&Array.isArray(h.c[c.i])){
+    h.c[c.i].forEach((v,j)=>{if(v>0&&h.w[j])pts.push({x:dDays(h.w[j]),v:+v,lab:dLab(h.w[j])})});
+    const t=EI&&EI.updated;if(c.p>0&&t&&(!pts.length||dDays(t)>pts[pts.length-1].x))pts.push({x:dDays(t),v:+c.p,lab:dLab(t)});
+  }
+  if(pts.length>=3)note='Tendance Cardmarket, un relevé par semaine'+(pts.length<8?' (l\'historique s\'allonge chaque semaine)':'')+'.';
+  else{
+    pts=[[-30,c.p30,'Moy. 30 j'],[-7,c.a7,'Moy. 7 j'],[-1,c.a1,'Hier'],[0,c.p,'Aujourd\'hui']].filter(p=>p[1]>0).map(p=>({x:p[0],v:+p[1],lab:p[2]}));
+    note='Moyennes Cardmarket récentes. La courbe semaine par semaine se remplit automatiquement.';
+  }
+  if(pts.length<2){box.remove();return}
+  const d=pts[pts.length-1].v-pts[0].v,pc=pts[0].v?d/pts[0].v*100:0;
+  box.innerHTML='<div class="pch-h"><b>Évolution de la cote</b><span class="'+cls(d)+'">'+(d>0?'▲ ':d<0?'▼ ':'')+esc(sgn(d))+(pts[0].v?' ('+esc(pct(pc))+')':'')+'</span></div>'+chartSvg(pts)+'<p class="mute pch-n">'+esc(note)+'</p>';
+}
 async function showCard(id,sid){
   const m=SETS.get(sid);if(!m)return;
   let d;try{d=await loadBloc(m.b.id)}catch(e){est('Impossible de charger cette carte.');return}
@@ -1366,6 +1416,7 @@ async function showCard(id,sid){
   let h='';
   if(c.p||c.p30||c.pl)h+='<div class="price"><div><span>Tendance</span><b>'+(c.p?esc(eur(c.p)):'–')+'</b></div><div><span>Moyenne 30 jours</span><b>'+(c.p30?esc(eur(c.p30)):'–')+'</b></div><div><span>Moins chère en vente</span><b>'+(c.pl?esc(eur(c.pl)):'–')+'</b></div><p><b>Toutes langues et tous états confondus</b> (guide des prix Cardmarket au '+esc(fdate(EI.updated))+(OP?'':', via TCGdex')+').'+(OP&&/parallèle|variante/.test(c.r||'')?' Pour les versions alternatives, la cote est rapprochée automatiquement : vérifie la version sur Cardmarket.':'')+' Pour le prix des cartes françaises, ouvre les offres en français ci-dessous.</p></div>';
   else h+='<p class="mute">Pas de cote Cardmarket disponible pour cette carte.</p>';
+  if(c.p||c.p30)h+='<div class="pch" id="pchart"><p class="mute">Chargement de la courbe…</p></div>';
   if(own)h+='<p><b>Tu as cette carte en '+own+(own>1?' exemplaires':' exemplaire')+'.</b></p>';
   if(offImg(c.img))h='<img class="cimg" alt="'+esc(c.n)+'" src="'+esc(offImg(c.img,'high'))+'">'+h;
   h+='<div class="kv">'+kv.map(x=>'<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>';
@@ -1378,6 +1429,7 @@ async function showCard(id,sid){
     '<a class="btn cmb" href="'+esc(cmLink(c))+'" target="_blank" rel="noopener">'+'Voir sur Cardmarket'+'</a>';
   $('#cadd').hidden=!canWrite||!db;
   $('#cdlg').showModal();
+  chartBox(c,sid);
 }
 
 $('#cx').addEventListener('click',()=>$('#cdlg').close());

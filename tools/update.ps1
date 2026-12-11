@@ -145,11 +145,50 @@ foreach ($bid in $blocData.Keys) {
       $p30 = First @((PgVal $m 7), (PgVal $m 13))
       $pl = First @((PgVal $m 3), (PgVal $m 9))
       Set-Prop $c 'p' $(if ($p) { $p } else { $null }); Set-Prop $c 'p30' $(if ($p30) { $p30 } else { $null }); Set-Prop $c 'pl' $(if ($pl) { $pl } else { $null })
+      # moyennes de la veille et des 7 derniers jours (premiers points du graphique d'évolution)
+      $a1 = First @((PgVal $m 5), (PgVal $m 11)); $a7 = First @((PgVal $m 6), (PgVal $m 12))
+      Set-Prop $c 'a1' $(if ($a1) { $a1 } else { $null }); Set-Prop $c 'a7' $(if ($a7) { $a7 } else { $null })
       $priced++
     }
   }
 }
 "Cartes cotees: $priced"
+
+# ---------- 2a. Historique des cotes : un point par semaine et par carte (graphique d'évolution) ----------
+# data/hist/<serie>.json = { w: [dates], c: { idCarte: [cotes alignées sur w, null si pas de cote] } }, 104 semaines au plus
+function Add-History([string]$dir, $sets, [string]$day) {
+  if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
+  $n = 0
+  foreach ($s in $sets) {
+    $cur = @{}; foreach ($c in @($s.cards)) { if ($c.p) { $cur[[string]$c.i] = $c.p } }
+    if (-not $cur.Count) { continue }
+    $f = Join-Path $dir (($s.id -replace '[^\w.-]', '_') + '.json')
+    $w = @(); $old = @{}
+    if (Test-Path $f) {
+      $h = Get-Content $f -Raw -Encoding UTF8 | ConvertFrom-Json
+      $w = @($h.w | ForEach-Object { [string]$_ })
+      foreach ($pp in $h.c.PSObject.Properties) { $old[$pp.Name] = @($pp.Value) }
+    }
+    if ($w.Count -and ([datetime]$day - [datetime]$w[-1]).TotalDays -lt 6) { continue }   # déjà un point cette semaine
+    $nw = $w.Count + 1; $cut = [Math]::Max(0, $nw - 104)
+    $keys = @($old.Keys) + @($cur.Keys) | Select-Object -Unique
+    $out = [ordered]@{}
+    foreach ($k in $keys) {
+      $v = New-Object System.Collections.ArrayList
+      $prev = if ($old.ContainsKey($k)) { $old[$k] } else { @() }
+      for ($j = 0; $j -lt $w.Count; $j++) { [void]$v.Add($(if ($j -lt $prev.Count) { $prev[$j] } else { $null })) }
+      [void]$v.Add($(if ($cur.ContainsKey($k)) { $cur[$k] } else { $null }))
+      if ($cut) { $v.RemoveRange(0, $cut) }
+      if (@($v.ToArray() | Where-Object { $null -ne $_ }).Count) { $out[$k] = $v.ToArray() }
+    }
+    $w = @(@($w) + $day); if ($cut) { $w = $w[$cut..($w.Count - 1)] }
+    [IO.File]::WriteAllText($f, (ConvertTo-Json -InputObject ([pscustomobject][ordered]@{ w = $w; c = [pscustomobject]$out }) -Depth 5 -Compress), $utf8)
+    $n++
+  }
+  return $n
+}
+$allSets = foreach ($bid in $blocData.Keys) { $blocData[$bid] }
+try { "Historique des cotes : $(Add-History (Join-Path $D 'hist') $allSets $today) serie(s) avec un nouveau point" } catch { "Historique des cotes non mis a jour : $($_.Exception.Message)" }   # ne bloque jamais les cotes
 
 # ---------- 2b. Noms exacts Cardmarket (liens de recherche fiables) ----------
 # Les adresses de pages Cardmarket ne peuvent pas être devinées sans erreur : on garde
@@ -184,7 +223,7 @@ foreach ($b in $idx.blocs) {
   $meta = @()
   foreach ($s in $sets) {
     foreach ($c in @($s.cards)) {
-      $row = @($c.i, $c.n, $s.id, $c.l, $(if ($c.r) { $c.r } else { '' }), $(if ($c.p) { $c.p } else { 0 }))
+      $row = @($c.i, $c.n, $s.id, $c.l, $(if ($c.r) { $c.r } else { '' }), $(if ($c.p) { $c.p } else { 0 }), $(if ($c.pl) { $c.pl } else { 0 }), $(if ($c.p30) { $c.p30 } else { 0 }))
       if (-not $first) { [void]$search.Append(",`n") }; $first = $false
       [void]$search.Append((ConvertTo-Json -InputObject $row -Compress))
     }

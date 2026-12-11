@@ -192,12 +192,49 @@ foreach ($s in $sets) {
         if ($p) { $c | Add-Member -NotePropertyName p -NotePropertyValue $p -Force }
         $v = PgVal $m 7; if ($v) { $c | Add-Member -NotePropertyName p30 -NotePropertyValue $v -Force }
         $v = PgVal $m 3; if ($v) { $c | Add-Member -NotePropertyName pl -NotePropertyValue $v -Force }
+        $v = PgVal $m 5; if ($v) { $c | Add-Member -NotePropertyName a1 -NotePropertyValue $v -Force }
+        $v = PgVal $m 6; if ($v) { $c | Add-Member -NotePropertyName a7 -NotePropertyValue $v -Force }
         $priced++
       }
     }
   }
 }
 "Cartes cotees: $priced"
+
+# ---------- 2a. Historique des cotes : un point par semaine et par carte ----------
+# data/hist/<serie>.json = { w: [dates], c: { idCarte: [cotes alignées sur w, null si pas de cote] } }, 104 semaines au plus
+function Add-History([string]$dir, $sets, [string]$day) {
+  if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
+  $n = 0
+  foreach ($s in $sets) {
+    $cur = @{}; foreach ($c in @($s.cards)) { if ($c.p) { $cur[[string]$c.i] = $c.p } }
+    if (-not $cur.Count) { continue }
+    $f = Join-Path $dir (($s.id -replace '[^\w.-]', '_') + '.json')
+    $w = @(); $old = @{}
+    if (Test-Path $f) {
+      $h = Get-Content $f -Raw -Encoding UTF8 | ConvertFrom-Json
+      $w = @($h.w | ForEach-Object { [string]$_ })
+      foreach ($pp in $h.c.PSObject.Properties) { $old[$pp.Name] = @($pp.Value) }
+    }
+    if ($w.Count -and ([datetime]$day - [datetime]$w[-1]).TotalDays -lt 6) { continue }   # déjà un point cette semaine
+    $nw = $w.Count + 1; $cut = [Math]::Max(0, $nw - 104)
+    $keys = @($old.Keys) + @($cur.Keys) | Select-Object -Unique
+    $out = [ordered]@{}
+    foreach ($k in $keys) {
+      $v = New-Object System.Collections.ArrayList
+      $prev = if ($old.ContainsKey($k)) { $old[$k] } else { @() }
+      for ($j = 0; $j -lt $w.Count; $j++) { [void]$v.Add($(if ($j -lt $prev.Count) { $prev[$j] } else { $null })) }
+      [void]$v.Add($(if ($cur.ContainsKey($k)) { $cur[$k] } else { $null }))
+      if ($cut) { $v.RemoveRange(0, $cut) }
+      if (@($v.ToArray() | Where-Object { $null -ne $_ }).Count) { $out[$k] = $v.ToArray() }
+    }
+    $w = @(@($w) + $day); if ($cut) { $w = $w[$cut..($w.Count - 1)] }
+    [IO.File]::WriteAllText($f, (ConvertTo-Json -InputObject ([pscustomobject][ordered]@{ w = $w; c = [pscustomobject]$out }) -Depth 5 -Compress), $utf8)
+    $n++
+  }
+  return $n
+}
+try { "Historique des cotes : $(Add-History (Join-Path $D 'hist') $sets $today) serie(s) avec un nouveau point" } catch { "Historique des cotes non mis a jour : $($_.Exception.Message)" }   # ne bloque jamais les cotes
 
 # ---------- Écriture des séries, de l'index et de la recherche ----------
 $BLOCS = [ordered]@{ boosters = 'Boosters'; extra = 'Extra Boosters'; premium = 'Premium Boosters'; decks = 'Decks de démarrage'; autres = 'Promos et autres' }
@@ -209,7 +246,7 @@ foreach ($bk in @('autres', 'decks', 'premium', 'extra', 'boosters')) {
   $out = @(); $meta = @()
   foreach ($s in $ss) {
     foreach ($c in $s.cards) {
-      $row = @($c.i, $c.n, $s.id, $c.l, $(if ($c.r) { $c.r } else { '' }), $(if ($c.p) { $c.p } else { 0 }))
+      $row = @($c.i, $c.n, $s.id, $c.l, $(if ($c.r) { $c.r } else { '' }), $(if ($c.p) { $c.p } else { 0 }), $(if ($c.pl) { $c.pl } else { 0 }), $(if ($c.p30) { $c.p30 } else { 0 }))
       if (-not $first) { [void]$search.Append(",`n") }; $first = $false
       [void]$search.Append((ConvertTo-Json -InputObject $row -Compress))
     }
