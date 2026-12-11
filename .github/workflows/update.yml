@@ -39,6 +39,14 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" != "1" ]; then echo "Calendrier : mis a jour le lundi seulement."; exit 0; fi
           npm install --no-save --no-package-lock --silent @anthropic-ai/sdk zod
           node tools/sorties.mjs
+      - name: Prix du marché français (ventes réelles de Vendre, si la clé Firebase est configurée)
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        continue-on-error: true
+        run: |
+          if [ -z "$FIREBASE_SA" ]; then echo "Pas de cle FIREBASE_SA : prix du marche francais non calcule."; exit 0; fi
+          npm install --no-save --no-package-lock --silent firebase-admin
+          node tools/ventes-fr.mjs
       - name: Publier si quelque chose a change
         run: |
           git config user.name "github-actions[bot]"

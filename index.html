@@ -268,6 +268,7 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 .pch{margin:12px 0;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r2);padding:12px 14px 8px}.pch-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;margin-bottom:6px}.pch-n{font-size:12px;margin:4px 0 2px}
 .pchart{display:block;width:100%;height:auto}.pchart text{fill:var(--tx3);font-size:10px;font-variant-numeric:tabular-nums}.pchart .pg{stroke:var(--bd);stroke-width:1;stroke-dasharray:3 4}
 .card .rng{font-size:12px;margin-top:2px}.card .rng b{color:var(--tx2);font-weight:600}
+.vfr b{color:#34d399}.vfr span{color:var(--tx3);font-size:.92em}.card .vfr{font-size:12px;margin-top:2px}.vfr-big{margin:10px 0;padding:10px 14px;border-radius:var(--r2);background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3)}.vfr-big span{display:block;margin-top:2px}
 .price b{font-size:20px;font-weight:650;white-space:nowrap}
 .price div:first-child b{color:var(--ac2)}
 .price p{grid-column:1/-1;font-size:12px;color:var(--tx3)}
@@ -350,6 +351,7 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 .ven-price b{font-size:16px;font-weight:650}
 .ven-price div:last-child{border-color:var(--acb);background:var(--acs)}.ven-price div:last-child b{color:var(--ac2)}
 .ven-small{font-size:12px!important;color:var(--tx3)!important}
+.ven-sale{margin-top:14px;padding:12px 14px;border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.07);border-radius:var(--r2)}.ven-sale h3{margin:0 0 4px;font-size:15px}.ven-sale input{max-width:140px}
 .ven-out{margin-top:28px;max-width:860px;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r3);padding:4px 20px 20px}
 .ven-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
 .ven-hd h3{font-size:12px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em}
@@ -1003,6 +1005,7 @@ function drawGrid(k){
       '<p class="meta">'+esc((S?[c.set]:[c.set,c.num&&'n° '+c.num,gLab(c)||c.cond]).filter(Boolean).join(' · '))+'</p>'+
       '<div class="row"><span>Payé '+esc(eur(c.buy))+'</span><span class="'+cls(g)+'">'+esc(sgn(g))+(num(c.buy)?' ('+esc(pct(p))+')':'')+'</span></div>'+
       '<p class="meta" style="font-size:13px">'+(isG(c)?'Valeur '+esc(gLab(c))+(c.gvalDate?' du '+esc(fdate(c.gvalDate)):''):hasFr?'Prix FR en vente, relevé le '+esc(fdate(c.frDate)):(c.valueDate?'Cote toutes langues du '+esc(fdate(c.valueDate))+' · prix FR à relever':'Prix non renseigné')+(c.grader&&!isG(c)?' · cote de la carte non gradée':''))+tr+'</p>'+
+      (!S&&c.tcg&&vfOf(VFD,c.tcg)?'<p class="meta vfr">'+vfTxt(vfOf(VFD,c.tcg))+'</p>':'')+
       (!S&&!isG(c)&&(num(c.lo)>0||num(c.m30)>0)?'<p class="meta rng">Fourchette Cardmarket : <b>'+esc(eur(c.lo||c.value))+'</b> (plus bas) · <b>'+esc(eur(c.value))+'</b> (tendance) · <b>'+esc(eur(c.m30||c.value))+'</b> (moy. 30 j)</p>':'')+
       '<div class="acts">'+(!S&&c.tcg?'<button type="button" data-curve="'+esc(c.tcg)+'" title="Évolution de la cote">Courbe</button>':'')+(c.grader&&c.cert&&CERT[c.grader]?'<button type="button" data-cert="'+esc(c.id)+'" title="Vérifier le certificat sur le site officiel">Certificat</button>':'')+(link?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Cardmarket</a>':'')+
         (canWrite?(c.grader?'':'<button type="button" class="'+(hasFr?'':'cmb')+'" data-fr="'+esc(c.id)+'">Prix FR</button>')+'<button type="button" data-e="'+esc(c.id)+'">Modifier</button>':'')+'</div></div>'+
@@ -1202,6 +1205,12 @@ async function loadLocal(){
     c.onsuccess=()=>{const k=c.result;if(!k)return;PH.set(k.key,URL.createObjectURL(k.value));k.continue()};t.oncomplete=res;t.onerror=()=>rej(t.error)});
   emit();
 }
+/* Prix du marché français : médiane des ventes réelles faites avec Vendre (résumé publié chaque jour) */
+let VF=null;
+function loadVF(){if(!VF)VF=getJSON(DP+'ventes-fr.json').catch(()=>({c:{}}));return VF}
+const vfOf=(vf,id)=>vf&&vf.c&&Array.isArray(vf.c[id])?vf.c[id]:null;
+const vfTxt=r=>'Prix réel en France : <b>'+esc(eur(r[0]))+'</b> <span>médiane de '+r[1]+' ventes sur KNB · 90 derniers jours</span>';
+let VFD=null;loadVF().then(v=>{VFD=v;if(v&&v.c&&Object.keys(v.c).length)render()});
 (async()=>{
   try{await loadLocal();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
   catch(e){canWrite=false;$('#add').hidden=$('#padd').hidden=true;$('#sub').textContent="Ton navigateur bloque l'enregistrement local (navigation privée ?). Ouvre l'app dans une fenêtre normale.";return}
@@ -1420,6 +1429,7 @@ async function showCard(id,sid){
   if(c.p||c.p30||c.pl)h+='<div class="price"><div><span>Tendance</span><b>'+(c.p?esc(eur(c.p)):'–')+'</b></div><div><span>Moyenne 30 jours</span><b>'+(c.p30?esc(eur(c.p30)):'–')+'</b></div><div><span>Moins chère en vente</span><b>'+(c.pl?esc(eur(c.pl)):'–')+'</b></div><p><b>Toutes langues et tous états confondus</b> (guide des prix Cardmarket au '+esc(fdate(EI.updated))+(OP?'':', via TCGdex')+').'+(OP&&/parallèle|variante/.test(c.r||'')?' Pour les versions alternatives, la cote est rapprochée automatiquement : vérifie la version sur Cardmarket.':'')+' Pour le prix des cartes françaises, ouvre les offres en français ci-dessous.</p></div>';
   else h+='<p class="mute">Pas de cote Cardmarket disponible pour cette carte.</p>';
   if(c.p||c.p30)h+='<div class="pch" id="pchart"><p class="mute">Chargement de la courbe…</p></div>';
+  {const r=vfOf(await loadVF(),c.i);if(r)h+='<p class="vfr vfr-big">'+vfTxt(r)+'</p>'}
   if(own)h+='<p><b>Tu as cette carte en '+own+(own>1?' exemplaires':' exemplaire')+'.</b></p>';
   if(offImg(c.img))h='<img class="cimg" alt="'+esc(c.n)+'" src="'+esc(offImg(c.img,'high'))+'">'+h;
   h+='<div class="kv">'+kv.map(x=>'<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>';

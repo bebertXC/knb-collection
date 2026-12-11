@@ -588,7 +588,7 @@ function drawEdit() {
     '<div class="ven-hd"><h3>Prix</h3><button type="button" class="cmb" data-copy="p">' + I('copy') + 'Copier</button></div><p class="ven-box">' + esc(eur(d.prix)) + '</p>' +
     '<p class="stl" id="vmsg"></p>' +
     '<div class="ven-row"><label>Statut <select id="vstat"><option value="pret"' + (d.statut === 'pret' ? ' selected' : '') + '>Prête</option><option value="pub"' + (d.statut === 'pub' ? ' selected' : '') + '>Publiée sur Vinted</option><option value="vendu"' + (d.statut === 'vendu' ? ' selected' : '') + '>Vendue</option></select></label>' +
-    '<button type="button" class="danger" id="vdel">Supprimer l\'annonce</button></div></div>';
+    '<button type="button" class="danger" id="vdel">Supprimer l\'annonce</button></div>' + (d.statut === 'vendu' ? saleBox(d) : '') + '</div>';
 }
 function upd(p) {
   const d = drafts.find(x => x.id === view.id); if (!d) return;
@@ -600,6 +600,31 @@ async function copy(t) {
     const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (x) { } a.remove(); return ok;
   }
+}
+
+/* ---------- Prix de vente réel (prix du marché français) ----------
+   Quand une annonce passe en « Vendue », on demande le prix auquel la carte est vraiment partie.
+   Il est envoyé à Firestore sans nom ni pseudo : ventesFr/{uid}_{annonce} { k, g, p, d, e, v, m }.
+   Personne ne peut relire ces ventes depuis le site ; chaque jour, la mise à jour automatique calcule
+   la médiane des 90 derniers jours par carte (à partir de 3 ventes) et publie seulement ce résumé. */
+const saleRef = d => { const au = window.AUTH, u = me(); return au && au.fb && u ? au.fb.doc(au.db, 'ventesFr', u.uid + '_' + d.id) : null; };
+async function sendSale(d) {
+  const r = saleRef(d); if (!r || !d.tcg || !(num(d.reel) > 0)) return false;
+  await window.AUTH.fb.setDoc(r, {
+    k: (OP ? 'op:' : 'pk:') + d.tcg, g: OP ? 'op' : 'pk', p: Math.round(num(d.reel) * 100) / 100,
+    d: new Date().toISOString().slice(0, 10), e: String(d.etat || ''), v: String(d.variante || ''), m: num(d.cote) || 0
+  });
+  return true;
+}
+async function unsendSale(d) { const r = saleRef(d); if (r && d.reelSent) { try { await window.AUTH.fb.deleteDoc(r); } catch (e) { } } }
+function saleBox(d) {
+  if (!d.tcg) return '';
+  const v = d.reel != null ? d.reel : d.prix;
+  return '<div class="ven-sale"><h3>À combien l\'as-tu vendue ?</h3>' +
+    '<p class="mute ven-small">Ce prix sert à calculer le <b>prix réel en France</b> de cette carte. Il est partagé <b>anonymement</b> : sans ton nom ni ton pseudo, et uniquement sous forme de moyenne de plusieurs ventes.</p>' +
+    '<div class="ven-row"><label>Prix de vente réel (€)<input id="vreel" inputmode="decimal" value="' + esc(String(v || '').replace('.', ',')) + '"></label>' +
+    '<button type="button" class="primary" id="vreelok">' + (d.reelSent ? 'Mettre à jour' : 'Valider') + '</button></div>' +
+    '<p class="stl" id="vreelmsg">' + (d.reelSent ? 'Merci, ta vente à ' + esc(eur(d.reel)) + ' est prise en compte.' : '') + '</p></div>';
 }
 
 /* ---------- Événements ---------- */
@@ -621,7 +646,8 @@ function wire() {
       const v = e.target.value, d = drafts.find(x => x.id === view.id);
       upd({ statut: v });
       if (d && (v === 'pub' || v === 'vendu')) { const n = gain(d, 'p') + (v === 'vendu' ? gain(d, 'v') : 0); save(); award(me(), n); }
-      return;
+      if (d && v !== 'vendu' && d.reelSent) { await unsendSale(d); upd({ reelSent: false }); }
+      draw(); return;
     }
     if (id === 'vnote') { upd({ note: e.target.value.trim() }); draw(); return; }
     if (id === 'vprix') { const v = num(String(e.target.value).replace(',', '.')); upd({ prix: v > 0 ? Math.round(v * 100) / 100 : 0 }); draw(); return; }
@@ -656,8 +682,18 @@ function wire() {
       const a = document.createElement('a'); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
       return;
     }
+    if (t.id === 'vreelok') {
+      const d = drafts.find(x => x.id === view.id); if (!d) return;
+      const v = num(String(($('#vreel') || {}).value || '').replace(',', '.')), m = $('#vreelmsg');
+      if (!(v > 0) || v > 100000) { if (m) m.textContent = 'Indique un prix valide.'; return; }
+      upd({ reel: Math.round(v * 100) / 100 });
+      try { if (await sendSale(d)) { upd({ reelSent: true }); draw(); } else if (m) m.textContent = 'Connecte-toi pour enregistrer le prix de vente.'; }
+      catch (x) { if (m) m.textContent = 'L\'envoi a échoué, réessaie plus tard.'; }
+      return;
+    }
     if (t.id === 'vdel') {
       const d = drafts.find(x => x.id === view.id); if (!d || !confirm('Supprimer l\'annonce « ' + d.n + ' » ?')) return;
+      unsendSale(d);
       if (d.photo) A().assets.delete(d.photo).catch(() => { });
       drafts = drafts.filter(x => x.id !== d.id); save(); view = { mode: 'list' }; draw(); return;
     }
