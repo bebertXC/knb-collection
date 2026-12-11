@@ -448,6 +448,7 @@ dialog::backdrop{background:rgba(5,6,12,.72);backdrop-filter:blur(3px)}
 /* Déménagement vers knbcollection.com : bandeau de récupération de la collection */
 .mv-bar{position:relative;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;padding:12px 16px;background:linear-gradient(90deg,#2b2160,#1d2a4d);border-bottom:1px solid var(--acb);color:var(--tx);font-size:14px;text-align:center}
 .mv-acts{display:flex;gap:10px;align-items:center}.mv-msg{flex-basis:100%;margin:0;font-size:13px;color:var(--tx2)}.mv-msg:empty{display:none}
+.card .ph .gb{position:absolute;right:8px;top:8px;padding:3px 8px;border-radius:7px;background:linear-gradient(135deg,#f5d36b,#c8962e);color:#1a1205;font-weight:700;font-size:12px;line-height:1.2;letter-spacing:.02em;box-shadow:0 2px 6px rgba(0,0,0,.45);max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .svg-panel h3{display:flex;align-items:center;gap:8px}.svg-st{font-size:14px;color:var(--tx2);margin:8px 0 12px;line-height:1.5}
 .acc-msg{font-size:13px;min-height:1.3em}
 .acc-msg.err{color:var(--neg)}.acc-msg.ok{color:var(--pos)}
@@ -853,7 +854,12 @@ a.shp-p:hover{border-color:#34d399}
         <label id="lNum">Numéro<input id="fNum" placeholder="ex. 125/197"></label>
         <label id="lLang">Langue<select id="fLang"><option value="fr">Français</option><option value="jp">Japonais</option><option value="en">Anglais</option><option value="autre">Autre</option></select></label>
         <label id="lCond">État<select id="fCond"><option>Mint</option><option selected>Near Mint</option><option>Excellent</option><option>Good</option><option>Light Played</option><option>Played</option><option>Poor</option></select></label>
-        <label id="lGrade">Gradation <span class="hint">facultatif</span><input id="fGrade" placeholder="ex. PSA 10"></label>
+        <label id="lGrade">Carte gradée ? <span class="hint">société de gradation</span><select id="fGco"><option value="">Non gradée</option><option>PSA</option><option>PCA</option><option>CCC</option><option value="BGS">Beckett (BGS)</option><option>CGC</option><option>SGC</option><option value="Autre">Autre société</option></select></label>
+        <label id="lGnote" class="gfx">Note<input id="fGnote" placeholder="ex. 10, 9.5, 10+" maxlength="12"></label>
+        <label id="lGcert" class="gfx">N° de certificat<input id="fGcert" placeholder="sur l'étiquette du boîtier" maxlength="30" autocomplete="off"></label>
+        <label id="lGval" class="gfx">Valeur de la carte gradée (€) <span class="hint">remplace la cote</span><input id="fGval" inputmode="decimal" placeholder="0,00"></label>
+        <label id="lGvalDate" class="gfx">Date de cette valeur<input id="fGvalDate" type="date"></label>
+        <label id="lGother" class="gfx full">Nom de la société<input id="fGother" placeholder="ex. TAG, Ace…" maxlength="30"></label>
         <label>Quantité<input id="fQty" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
         <label>Prix d'achat (€)<input id="fBuy" inputmode="decimal" placeholder="0,00"></label>
         <label>Date d'achat<input id="fBuyDate" type="date"></label>
@@ -934,7 +940,14 @@ $('#fType').innerHTML=TYPES.map(t=>'<option>'+esc(t)+'</option>').join('')+'<opt
 $('#pt').innerHTML='<option value="">Tous les types</option>'+TYPES.map(t=>'<option>'+esc(t)+'</option>').join('');
 $('#sty').innerHTML=$('#pt').innerHTML;
 
-const val=c=>num(c.fr)>0?num(c.fr):num(c.value);
+/* Cartes gradées : société, note, n° de certificat et valeur propre (remplace la cote de la carte brute) */
+const GRADERS={PSA:'PSA',PCA:'PCA',CCC:'CCC',BGS:'Beckett',CGC:'CGC',SGC:'SGC'};
+const gName=c=>c.grader==='Autre'?(c.graderX||'Gradée'):(GRADERS[c.grader]||'');
+const gLab=c=>c.grader?(gName(c)+' '+(c.gnote||'')).trim():(c.grade||'');
+const isG=c=>!!c.grader&&num(c.gval)>0;
+const CERT={PSA:n=>'https://www.psacard.com/cert/'+encodeURIComponent(n),CGC:n=>'https://www.cgccards.com/certlookup/'+encodeURIComponent(n)+'/',
+  BGS:()=>'https://www.beckett.com/grading/card-lookup',PCA:()=>'https://pcagrade.com/',CCC:()=>'https://cccgrading.com/',SGC:()=>'https://gosgc.com/'};
+const val=c=>isG(c)?num(c.gval):num(c.fr)>0?num(c.fr):num(c.value);
 let SUM=null;
 function stats(){
   let v=0,b=0,best=null;const part={cards:[0,0],sealed:[0,0]};
@@ -979,19 +992,24 @@ function drawGrid(k){
     return '<article class="card">'+
       '<button class="ph'+(S?' sq':'')+'" type="button" data-e="'+esc(c.id)+'" aria-label="Modifier '+esc(c.name)+'">'+
         (pic(c)?'<img loading="lazy" alt="" src="'+esc(pic(c))+'">':'<span class="none">'+esc(c.name||'Sans photo')+'</span>')+
-        (S?(c.type?'<span class="ty">'+esc(c.type)+'</span>':''):'<span class="lg l-'+esc(c.lang)+'">'+esc(LG[c.lang]||'?')+'</span>')+'<span class="tag">'+esc(eur(val(c)))+'</span></button>'+
+        (S?(c.type?'<span class="ty">'+esc(c.type)+'</span>':''):'<span class="lg l-'+esc(c.lang)+'">'+esc(LG[c.lang]||'?')+'</span>'+(c.grader?'<span class="gb">'+esc(gLab(c))+'</span>':''))+'<span class="tag">'+esc(eur(val(c)))+'</span></button>'+
       '<div class="info"><h3>'+esc(c.name||'Sans nom')+(q>1?' <span class="flat">×'+q+'</span>':'')+'</h3>'+
-      '<p class="meta">'+esc((S?[c.set]:[c.set,c.num&&'n° '+c.num,c.grade||c.cond]).filter(Boolean).join(' · '))+'</p>'+
+      '<p class="meta">'+esc((S?[c.set]:[c.set,c.num&&'n° '+c.num,gLab(c)||c.cond]).filter(Boolean).join(' · '))+'</p>'+
       '<div class="row"><span>Payé '+esc(eur(c.buy))+'</span><span class="'+cls(g)+'">'+esc(sgn(g))+(num(c.buy)?' ('+esc(pct(p))+')':'')+'</span></div>'+
-      '<p class="meta" style="font-size:13px">'+(hasFr?'Prix FR en vente, relevé le '+esc(fdate(c.frDate)):(c.valueDate?'Cote toutes langues du '+esc(fdate(c.valueDate))+' · prix FR à relever':'Prix non renseigné'))+tr+'</p>'+
-      '<div class="acts">'+(link?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Cardmarket</a>':'')+
-        (canWrite?'<button type="button" class="'+(hasFr?'':'cmb')+'" data-fr="'+esc(c.id)+'">Prix FR</button><button type="button" data-e="'+esc(c.id)+'">Modifier</button>':'')+'</div></div>'+
+      '<p class="meta" style="font-size:13px">'+(isG(c)?'Valeur '+esc(gLab(c))+(c.gvalDate?' du '+esc(fdate(c.gvalDate)):''):hasFr?'Prix FR en vente, relevé le '+esc(fdate(c.frDate)):(c.valueDate?'Cote toutes langues du '+esc(fdate(c.valueDate))+' · prix FR à relever':'Prix non renseigné')+(c.grader&&!isG(c)?' · cote de la carte non gradée':''))+tr+'</p>'+
+      '<div class="acts">'+(c.grader&&c.cert&&CERT[c.grader]?'<button type="button" data-cert="'+esc(c.id)+'" title="Vérifier le certificat sur le site officiel">Certificat</button>':'')+(link?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Cardmarket</a>':'')+
+        (canWrite?(c.grader?'':'<button type="button" class="'+(hasFr?'':'cmb')+'" data-fr="'+esc(c.id)+'">Prix FR</button>')+'<button type="button" data-e="'+esc(c.id)+'">Modifier</button>':'')+'</div></div>'+
     '</article>';
   }).join('');
 }
 
 const F=k=>$('#f'+k);
 function setPrev(url){$('#prev').innerHTML=url?'<img alt="Aperçu" src="'+esc(url)+'">':'Aucune photo'}
+function gToggle(S){const v=F('Gco').value,on=!S&&!!v;document.querySelectorAll('#fm .gfx').forEach(l=>{l.hidden=!on});$('#lGother').hidden=!on||v!=='Autre';$('#lCond').hidden=S||on}
+function gRead(){const g=F('Gco').value;if(!g)return{grader:'',gnote:'',graderX:'',cert:'',gval:0,gvalDate:'',grade:''};
+  const o={grader:g,gnote:F('Gnote').value.trim(),graderX:g==='Autre'?F('Gother').value.trim():'',cert:F('Gcert').value.trim().replace(/\s+/g,''),gval:num(F('Gval').value)};
+  o.gvalDate=o.gval>0?F('GvalDate').value:'';o.grade=gLab(o);return o}
+F('Gco').addEventListener('change',()=>gToggle(kind==='sealed'));F('Gval').addEventListener('input',()=>{F('GvalDate').value=today()});
 function open(k,c){
   if(!canWrite)return;
   kind=k==='sealed'?'sealed':'cards';const S=kind==='sealed';
@@ -1004,7 +1022,10 @@ function open(k,c){
   F('Type').value=c?.type&&[...F('Type').options].some(o=>o.value===c.type)?c.type:(S&&c?'Autre':'Display');
   $('#del').hidden=!c;$('#del').textContent='Supprimer';
   F('Name').value=c?.name||'';F('Set').value=c?.set||'';F('Num').value=c?.num||'';
-  F('Lang').value=c?.lang||'fr';F('Cond').value=c?.cond||'Near Mint';F('Grade').value=c?.grade||'';
+  F('Lang').value=c?.lang||'fr';F('Cond').value=c?.cond||'Near Mint';let gco=c?.grader||'',gn=c?.gnote||'',gx=c?.graderX||'';
+  if(!gco&&c?.grade){const m=String(c.grade).match(/^\s*(PSA|PCA|CCC|BGS|Beckett|CGC|SGC)\s*(.*)$/i);if(m){gco=m[1].toUpperCase()==='BECKETT'?'BGS':m[1].toUpperCase();gn=m[2].trim()}else{gco='Autre';gx=String(c.grade).trim()}}
+  F('Gco').value=gco;F('Gnote').value=gn;F('Gother').value=gx;F('Gcert').value=c?.cert||'';
+  F('Gval').value=c&&num(c.gval)>0?String(c.gval).replace('.',','):'';F('GvalDate').value=c?.gvalDate||today();gToggle(S);
   F('Qty').value=c?.qty||1;F('Buy').value=c?String(c.buy??'').replace('.',','):'';F('BuyDate').value=c?.buyDate||today();
   F('Val').value=c?String(c.value??'').replace('.',','):'';F('ValDate').value=c?.valueDate||today();
   F('Fr').value=c&&num(c.fr)>0?String(c.fr).replace('.',','):'';F('FrDate').value=c?.frDate||today();
@@ -1045,7 +1066,7 @@ $('#fm').addEventListener('submit',async e=>{
       photo:editing?.photo||'',created:editing?.created||new Date().toISOString()};
     if(OP||editing?.game)o.game=editing?.game||GAME;
     if(S)Object.assign(o,{type:F('Type').value,nameEn:editing?.nameEn||pendSealed?.en||'',cmId:editing?.cmId||pendSealed?.i||0});
-    else Object.assign(o,{num:F('Num').value.trim(),lang:F('Lang').value,cond:F('Cond').value,grade:F('Grade').value.trim(),tcg:editing?.tcg||pendTcg||'',img:editing?.img||pendImg||''});
+    else Object.assign(o,{num:F('Num').value.trim(),lang:F('Lang').value,cond:F('Cond').value,...gRead(),tcg:editing?.tcg||pendTcg||'',img:editing?.img||pendImg||''});
     if(newPhoto&&assets){const r=await assets.upload(newPhoto);o.photo=r.id}
     let h=Array.isArray(editing?.hist)?editing.hist.slice():[];
     if(!editing||val(o)!==val(editing)||!h.length)h.push({d:num(o.fr)>0?o.frDate:o.valueDate,v:val(o)});
@@ -1074,8 +1095,15 @@ $('#x').addEventListener('click',()=>$('#dlg').close());
 $('#cancel').addEventListener('click',()=>$('#dlg').close());
 $('#add').addEventListener('click',()=>startAdd());
 $('#padd').addEventListener('click',()=>startSAdd());
+function openCert(c){
+  const u=CERT[c.grader](c.cert),direct=c.grader==='PSA'||c.grader==='CGC';
+  try{navigator.clipboard&&navigator.clipboard.writeText(c.cert)}catch(e){}
+  window.open(u,'_blank','noopener');
+  st(direct?'Certificat '+gName(c)+' ouvert.':'Numéro '+c.cert+' copié : colle-le dans la recherche de certificat de '+gName(c)+'.');
+}
 ['#grid','#sgrid'].forEach(g=>$(g).addEventListener('click',e=>{
   const k=e.currentTarget.dataset.kind,L=list(k);
+  const ce=e.target.closest('[data-cert]');if(ce){const c=L.find(x=>x.id===ce.dataset.cert);if(c)openCert(c);return}
   const f=e.target.closest('[data-fr]');if(f){openFr(L.find(c=>c.id===f.dataset.fr),k);return}
   const b=e.target.closest('[data-e]');if(!b)return;open(k,L.find(c=>c.id===b.dataset.e))}));
 
@@ -1182,7 +1210,7 @@ async function refreshPrices(){
     const k=c.kind==='sealed'?(c.cmId?'s:'+c.cmId:''):(c.tcg?'c:'+c.tcg:'');if(!k||!P.has(k))continue;
     const v=num(P.get(k));if(!(v>0)||(v===num(c.value)&&c.valueDate===EI.updated))continue;
     const p={value:v,valueDate:EI.updated};
-    if(!(num(c.fr)>0)&&v!==num(c.value)){const h=Array.isArray(c.hist)?c.hist.slice():[];h.push({d:EI.updated,v});p.hist=h.slice(-60)}
+    if(!(num(c.fr)>0)&&!isG(c)&&v!==num(c.value)){const h=Array.isArray(c.hist)?c.hist.slice():[];h.push({d:EI.updated,v});p.hist=h.slice(-60)}
     await ucol.doc(c.id).update(p);n++;
   }
   if(n)st('Cotes mises à jour au '+fdate(EI.updated)+' ('+n+(n>1?' objets':' objet')+').');
