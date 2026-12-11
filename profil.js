@@ -7,7 +7,7 @@ const esc = s => A().esc(s);
 /* ---------- XP et niveaux ----------
    XP = ancienneté (10 XP par jour depuis l'inscription) + utilisation de Vendre.
    Niveau L atteint à 10 × L × (L − 1) XP ; le rang dépend du niveau. */
-export const XP = { jour: 10, annonce: 20, publiee: 10, vendue: 40, maxJour: 150 };
+export const XP = { jour: 10, annonce: 20, publiee: 10, vendue: 40, prixReel: 15, maxJour: 150 };
 export const RANKS = [
   { id: 'bronze', nom: 'Bronze', niv: 1 },
   { id: 'argent', nom: 'Argent', niv: 6 },

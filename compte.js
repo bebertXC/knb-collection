@@ -46,6 +46,7 @@ function profile(u) {
     '<li><b>+' + XP.annonce + ' XP</b> par annonce créée avec Vendre</li>' +
     '<li><b>+' + XP.publiee + ' XP</b> quand tu la passes en « Publiée sur Vinted »</li>' +
     '<li><b>+' + XP.vendue + ' XP</b> quand tu la passes en « Vendue »</li>' +
+    '<li><b>+' + XP.prixReel + ' XP</b> quand tu indiques le prix auquel tu l\'as vraiment vendue</li>' +
     '</ul><p class="mute">Avec Vendre, tu peux gagner jusqu\'à ' + XP.maxJour + ' XP par jour. Le rang change seulement le style de ta carte.</p></details>' +
     '<div class="acts-h"><label class="btn">' + I('camera') + (photo(u.uid) ? 'Changer la photo' : 'Ajouter une photo') + '<input type="file" accept="image/*" id="accPhoto" hidden></label>' +
     (photo(u.uid) ? '<button type="button" class="linkb" id="accPhotoDel">Retirer la photo</button>' : '') + '</div>' +

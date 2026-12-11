@@ -43,12 +43,12 @@ function useUser(uid) {
   drafts = load();
   catchUp();
 }
-// XP : une fois par annonce et par étape (créée, publiée, vendue)
+// XP : une fois par annonce et par étape (créée, publiée, vendue, prix de vente réel indiqué)
 const me = () => window.AUTH && window.AUTH.user;
 function gain(d, step) {
   d.xp = d.xp || {}; if (d.xp[step]) return 0;
   d.xp[step] = 1;
-  return { c: XP.annonce, p: XP.publiee, v: XP.vendue }[step];
+  return { c: XP.annonce, p: XP.publiee, v: XP.vendue, r: XP.prixReel }[step];
 }
 // Annonces faites avant le système d'XP : rattrapage une seule fois, sans plafond
 function catchUp() {
@@ -59,6 +59,7 @@ function catchUp() {
     if (d.statut === 'pub' || d.statut === 'vendu') n += gain(d, 'p');
     if (d.statut === 'vendu') n += gain(d, 'v');
   }
+  for (const d of drafts) if (d.reelSent && !(d.xp && d.xp.r)) n += gain(d, 'r');   // prix réels envoyés avant cette récompense
   if (n) { save(); award(me(), n, false); }
 }
 function save() { if (who) localStorage.setItem(key(LS), JSON.stringify(drafts)); }
@@ -687,7 +688,7 @@ function wire() {
       const v = num(String(($('#vreel') || {}).value || '').replace(',', '.')), m = $('#vreelmsg');
       if (!(v > 0) || v > 100000) { if (m) m.textContent = 'Indique un prix valide.'; return; }
       upd({ reel: Math.round(v * 100) / 100 });
-      try { if (await sendSale(d)) { upd({ reelSent: true }); draw(); } else if (m) m.textContent = 'Connecte-toi pour enregistrer le prix de vente.'; }
+      try { if (await sendSale(d)) { const first = !d.reelSent; upd({ reelSent: true }); const n = first ? gain(d, 'r') : 0; save(); if (n) award(me(), n); draw(); if (n) { const mm = $('#vreelmsg'); if (mm) mm.textContent += ' +' + n + ' XP'; } } else if (m) m.textContent = 'Connecte-toi pour enregistrer le prix de vente.'; }
       catch (x) { if (m) m.textContent = 'L\'envoi a échoué, réessaie plus tard.'; }
       return;
     }
