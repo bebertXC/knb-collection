@@ -3,6 +3,7 @@
 import { card, rankOf, photo, setPhoto, syncPhoto, RANKS, XP, xpFor } from './profil.js';
 import { panel, loadMine, publish } from './profils.js';
 import { panel as svgPanel } from './sauvegarde.js';
+import { panel as dashPanel } from './tableau.js';
 const A = () => window.APP;
 const AU = () => window.AUTH;
 const $ = s => document.querySelector(s);
@@ -73,7 +74,7 @@ function draw() {
     '<div class="acc-grid">' +
 
     // Carte de visite, puis recherche des profils des membres
-    profile(u) + panel(u) + svgPanel() +
+    dashPanel(u) + profile(u) + panel(u) + svgPanel() +
 
     // Identifiants
     '<div class="panel"><h3>' + I('user') + 'Identifiants</h3>' +

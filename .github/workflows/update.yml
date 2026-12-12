@@ -47,6 +47,14 @@ jobs:
           if [ -z "$FIREBASE_SA" ]; then echo "Pas de cle FIREBASE_SA : prix du marche francais non calcule."; exit 0; fi
           npm install --no-save --no-package-lock --silent firebase-admin
           node tools/ventes-fr.mjs
+      - name: Tableau de bord du createur (statistiques privees, si la cle Firebase est configuree)
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        continue-on-error: true
+        run: |
+          if [ -z "$FIREBASE_SA" ]; then echo "Pas de cle FIREBASE_SA : tableau de bord non mis a jour."; exit 0; fi
+          [ -d node_modules/firebase-admin ] || npm install --no-save --no-package-lock --silent firebase-admin
+          node tools/stats.mjs
       - name: Publier si quelque chose a change
         run: |
           git config user.name "github-actions[bot]"
