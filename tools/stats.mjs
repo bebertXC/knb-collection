@@ -38,15 +38,28 @@ const ventes = await count(db.collection('ventesFr'));
 const ventes30 = await count(db.collection('ventesFr').where('d', '>=', day(now - 30 * DAY)));
 const sauvegardes = await count(db.collectionGroup('sauvegarde').where('n', '>=', 0));
 
+// ---- Abonnés VIP (extension Stripe : customers/{uid}/subscriptions) ----
+const vip = { abonnes: 0, mensuels: 0, annuels: 0, mrr: 0, resilies: 0 };
+try {
+  const subs = await db.collectionGroup('subscriptions').where('status', 'in', ['active', 'trialing']).get();
+  subs.forEach(d => {
+    const s = d.data(), it = (s.items || [])[0], pr = it && it.price, an = pr && pr.recurring && pr.recurring.interval === 'year';
+    const eur = pr && pr.unit_amount ? pr.unit_amount / 100 : (an ? 48 : 4.99);
+    vip.abonnes++; if (an) vip.annuels++; else vip.mensuels++;
+    vip.mrr += an ? eur / 12 : eur; if (s.cancel_at_period_end) vip.resilies++;
+  });
+  vip.mrr = Math.round(vip.mrr * 100) / 100;
+} catch (e) { }
+
 // ---- Historique (un point par jour, 400 jours au plus) ----
 const ref = db.doc('admin/stats');
 const old = (await ref.get()).data() || {};
 const hist = (Array.isArray(old.hist) ? old.hist : []).filter(h => h.d !== today);
-hist.push({ d: today, comptes, actifs1: actifs.j1, actifs7: actifs.j7, nouveaux: nouveaux.j1, ventes: ventes ?? 0 });
+hist.push({ d: today, comptes, actifs1: actifs.j1, actifs7: actifs.j7, nouveaux: nouveaux.j1, ventes: ventes ?? 0, vip: vip.abonnes });
 
 await ref.set({
   maj: new Date().toISOString(), comptes, verifies, google, nouveaux, actifs, parJour,
-  profils, ventes, ventes30, sauvegardes,
+  profils, ventes, ventes30, sauvegardes, vip,
   hist: hist.slice(-400)
 });
 console.log(`Tableau de bord : ${comptes} compte(s), ${actifs.j7} actif(s) sur 7 jours, ${nouveaux.j7} nouveau(x) sur 7 jours.`);

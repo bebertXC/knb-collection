@@ -52,7 +52,7 @@ async function fill() {
       tile('Profils publics', nf(s.profils), '') +
       tile('Ventes déclarées', nf(s.ventes), nf(s.ventes30) + ' sur 30 jours') +
       tile('Collections sauvegardées', nf(s.sauvegardes), 'dans le compte') +
-      tile('Abonnés VIP', '–', 'avec le paiement') +
+      (s.vip && window.VIP && window.VIP.on ? tile('Abonnés VIP', nf(s.vip.abonnes), nf(s.vip.mensuels) + ' mensuels · ' + nf(s.vip.annuels) + ' annuels') + tile('Revenu mensuel', (s.vip.mrr || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }), nf(s.vip.resilies) + ' résiliation(s) en cours') : tile('Abonnés VIP', '–', 'avec le paiement')) +
     '</div>' +
     '<div class="dgrid"><div><h4>Nouveaux comptes, 30 derniers jours</h4>' + chart(days, 'b') + '</div>' +
     '<div><h4>Membres actifs sur 7 jours</h4>' + chart(h.map(x => ({ lab: lab(x.d), v: x.actifs7 || 0 })), 'l') + '</div>' +

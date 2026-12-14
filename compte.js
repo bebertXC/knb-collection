@@ -4,6 +4,7 @@ import { card, rankOf, photo, setPhoto, syncPhoto, RANKS, XP, xpFor } from './pr
 import { panel, loadMine, publish } from './profils.js';
 import { panel as svgPanel } from './sauvegarde.js';
 import { panel as dashPanel } from './tableau.js';
+import { panel as vipPanel } from './vip.js';
 const A = () => window.APP;
 const AU = () => window.AUTH;
 const $ = s => document.querySelector(s);
@@ -74,7 +75,7 @@ function draw() {
     '<div class="acc-grid">' +
 
     // Carte de visite, puis recherche des profils des membres
-    dashPanel(u) + profile(u) + panel(u) + svgPanel() +
+    dashPanel(u) + profile(u) + vipPanel() + panel(u) + svgPanel() +
 
     // Identifiants
     '<div class="panel"><h3>' + I('user') + 'Identifiants</h3>' +
@@ -108,6 +109,7 @@ function draw() {
     // Session
     '<div class="panel"><h3>' + I('logout') + 'Changer d\'utilisateur</h3><p class="mute">Déconnecte-toi pour qu\'une autre personne puisse se connecter à son propre compte sur cet appareil. Les annonces de Vendre et les classeurs sont propres à chaque compte.</p>' +
     '<button type="button" data-auth="out">' + I('logout') + 'Se déconnecter</button></div>' +
+    '<p class="mute acc-legal"><a href="confidentialite.html" target="_blank">Confidentialité</a></p>' +
     '</div>';
   window.dispatchEvent(new Event('acc-drawn'));
 }
@@ -182,6 +184,7 @@ document.addEventListener('click', e => { if (e.target.closest('#accPhotoDel')) 
 /* ---------- Navigation ---------- */
 window.addEventListener('auth-change', draw);
 window.addEventListener('profils-ready', () => { if (!$('#vAcc').hidden) draw(); });
+window.addEventListener('vip-change', () => { if (!$('#vAcc').hidden) draw(); });
 window.addEventListener('profil-change', () => { if ($('#vAcc').hidden) drawBtn(); else draw(); });
 window.addEventListener('stats-change', () => { if (!$('#vAcc').hidden) draw(); });
 window.ACC = { route: draw, _test: { profile } };

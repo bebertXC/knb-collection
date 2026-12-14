@@ -367,7 +367,32 @@ function draw() {
   if (!gate()) return;
   if (view.mode === 'edit') return drawEdit();
   if (view.mode === 'scan') return drawScan();
+  if (view.mode === 'pay') return drawPay();
   drawList();
+}
+/* ---------- Abonnement VIP : essai gratuit puis abonnement (vip.js ; inactif tant que VIP_ON = false) ---------- */
+const VIPx = () => window.VIP;
+async function vipGate() {
+  const V = VIPx(); if (!V || !V.on) return true;
+  const r = await V.canCreate(me()); if (r.ok) return true;
+  scan = null; view = { mode: 'pay', raison: r.raison }; draw(); window.scrollTo(0, 0); return false;
+}
+function drawPay() {
+  const V = VIPx(), n = V ? V.ESSAI : 3, email = view.raison === 'email';
+  root().innerHTML = '<div class="ven-pay">' + I('zap') +
+    (email ? '<h2>Confirme ton adresse e-mail</h2><p>Pour profiter de tes ' + n + ' annonces gratuites, confirme d\'abord ton adresse e-mail : clique sur le lien reçu à l\'inscription.</p>' +
+        '<div class="acts-h"><button type="button" class="primary" id="vmailre">Renvoyer l\'e-mail</button><button type="button" id="vback">Retour</button></div>'
+      : '<h2>Tu as utilisé tes ' + n + ' annonces gratuites</h2><p>Passe VIP pour créer des annonces sans limite, avec les prix FR détaillés, le badge VIP et les nouveautés en premier.</p>' +
+        '<p class="mute">Tes annonces déjà créées restent visibles et modifiables.</p>' +
+        '<div class="acts-h"><button type="button" class="primary" data-vip-open>Découvrir le VIP</button><button type="button" id="vback">Retour à mes annonces</button></div>') +
+    '<p class="stl" id="vpaymsg"></p></div>';
+}
+async function essaiInfo() {
+  const V = VIPx(), el = $('#vEssai'); if (!el || !V || !V.on || V.isVip()) return;
+  const r = await V.canCreate(me()); if (!el.isConnected) return;
+  el.innerHTML = r.ok ? 'Il te reste <b>' + r.reste + '</b> annonce' + (r.reste > 1 ? 's' : '') + ' gratuite' + (r.reste > 1 ? 's' : '') + ' · <button type="button" class="linkb" data-vip-open>Passer VIP</button>'
+    : 'Annonces gratuites utilisées · <button type="button" class="linkb" data-vip-open>Passer VIP pour continuer</button>';
+  el.hidden = false;
 }
 function drawList() {
   const st = { pret: 'Prête', pub: 'Publiée', vendu: 'Vendue' };
@@ -378,6 +403,7 @@ function drawList() {
     '<div class="acts-h ven-go"><button type="button" id="vman">' + I('search') + 'Chercher</button>' +
     '<label class="btn">' + I('image') + 'Importer une photo<input id="vpick" type="file" accept="image/*" hidden></label>' +
     '<button type="button" id="vlive" class="primary">' + I('camera') + 'Scanner une carte</button><input id="vcam" type="file" accept="image/*" capture="environment" hidden></div></div>' +
+    '<p class="ven-essai" id="vEssai" hidden></p>' +
     '<h3 class="section-t" style="margin-top:8px">Mes annonces <span class="mute">' + list.length + (list.length ? ' · ' + esc(eur(tot)) + ' à vendre' : '') + '</span></h3>' +
     (list.length ? '<div class="ven-list">' + list.map(d =>
       '<button type="button" class="ven-item" data-d="' + esc(d.id) + '">' +
@@ -389,6 +415,7 @@ function drawList() {
     '<details class="ven-ship"><summary>Mon texte d\'envoi (ajouté à chaque annonce)</summary>' +
     '<textarea id="vship" rows="4">' + esc(ship()) + '</textarea><p class="mute">Enregistré automatiquement.</p></details>' +
     '<p class="mute ven-acct">Connecté : ' + esc(window.AUTH.user.email) + ' · <button type="button" class="linkb" data-auth="out">Se déconnecter</button></p>';
+  essaiInfo();
 }
 function drawScan() {
   const s = scan || {};
@@ -533,6 +560,7 @@ async function grab() {
 }
 async function pick(i) {
   const x = scan.cands[i]; if (!x) return;
+  if (!(await vipGate())) return;
   const f = await cardFull(x.r); if (!f) return;
   const c = f.c;
   let photo = '';
@@ -548,6 +576,7 @@ async function pick(i) {
   if (OP) { d.game = 'op'; if (/parallèle/.test(d.r)) d.variante = 'Parallèle'; }
   d.prix = suggest(d);
   award(me(), gain(d, 'c'));
+  if (window.VIP) window.VIP.countCreate(me());
   drafts.push(d); save();
   if (scan.url) URL.revokeObjectURL(scan.url);
   scan = null; view = { mode: 'edit', id: d.id }; draw(); window.scrollTo(0, 0);
@@ -633,7 +662,7 @@ function wire() {
   const r = root();
   r.addEventListener('change', async e => {
     const id = e.target.id;
-    if (id === 'vcam' || id === 'vpick') { const f = e.target.files[0]; e.target.value = ''; startScan(f); return; }
+    if (id === 'vcam' || id === 'vpick') { const f = e.target.files[0]; e.target.value = ''; if (f && !(await vipGate())) return; startScan(f); return; }
     if (id === 'vrep') {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
       const d = drafts.find(x => x.id === view.id); if (!d) return;
@@ -663,8 +692,10 @@ function wire() {
   });
   r.addEventListener('click', async e => {
     const t = e.target.closest('button,[data-d]'); if (!t) return;
-    if (t.id === 'vlive') { openCam(); return; }
-    if (t.id === 'vman') { scan = { fromText: false }; view = { mode: 'scan' }; draw(); setTimeout(() => $('#vsq') && $('#vsq').focus(), 50); return; }
+    if (t.id === 'vlive') { if (!(await vipGate())) return; openCam(); return; }
+    if (t.id === 'vback') { view = { mode: 'list' }; draw(); return; }
+    if (t.id === 'vmailre') { const m = $('#vpaymsg'); try { await window.AUTH.fb.sendEmailVerification(me()); m.textContent = 'E-mail envoyé : clique sur le lien qu\'il contient, puis recharge la page.'; } catch (x) { m.textContent = 'L\'envoi a échoué, réessaie dans quelques minutes.'; } return; }
+    if (t.id === 'vman') { if (!(await vipGate())) return; scan = { fromText: false }; view = { mode: 'scan' }; draw(); setTimeout(() => $('#vsq') && $('#vsq').focus(), 50); return; }
     if (t.id === 'vback') { if (scan && scan.url) URL.revokeObjectURL(scan.url); scan = null; view = { mode: 'list' }; draw(); return; }
     if (t.dataset.d) { view = { mode: 'edit', id: t.dataset.d }; draw(); window.scrollTo(0, 0); return; }
     if (t.dataset.c != null) { t.disabled = true; pick(Number(t.dataset.c)); return; }

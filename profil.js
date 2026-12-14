@@ -124,6 +124,8 @@ export async function setPhoto(u, file) {
 }
 
 /* ---------- Carte ---------- */
+// badge VIP : profil public (champ vip) ou mon propre compte (statut d'abonnement en cours)
+const vipOf = u => !!(u.vip || (window.VIP && window.AUTH && window.AUTH.user && u.uid === window.AUTH.user.uid && window.VIP.isVip()));
 export function card(u, nCartes) {
   const k = rankOf(u), p = u.photoUrl != null ? u.photoUrl : photo(u.uid), nm = (u.displayName || String(u.email || '?').split('@')[0]).trim();
   const since = created(u).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
@@ -137,6 +139,7 @@ export function card(u, nCartes) {
     '<span class="rc-lvl">NIV. ' + k.niv + '</span></span>' +
     '<span class="rc-nm">' + esc(nm.toUpperCase()) + '</span>' +
     '<span class="rc-dp">' + (isCreator(u) ? 'Créateur du site · depuis ' : 'Membre depuis ') + esc(since) + '</span>' +
+    (vipOf(u) ? '<span class="rc-vip" title="Membre VIP">VIP</span>' : '') +
     '<span class="rc-st"><b>' + esc((nCartes || 0).toLocaleString('fr-FR')) + '</b>' + (nCartes > 1 ? 'cartes' : 'carte') + '</span>' +
     '<span class="rc-pg"><i style="width:' + Math.round(k.pct) + '%"></i></span>' +
     '</div></div>' + gems + '</div>';

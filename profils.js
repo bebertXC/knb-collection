@@ -36,7 +36,9 @@ function payload(u) {
     xpVendre: x.vendre,
     nPk: game === 'nPk' && s ? s.nc : Number(old.nPk) || 0,
     nOp: game === 'nOp' && s ? s.nc : Number(old.nOp) || 0,
-    maj: AU().fb.serverTimestamp()
+    maj: AU().fb.serverTimestamp(),
+    // badge VIP public (seulement une fois l'abonnement lancé : la règle Firestore vérifie le statut dans le jeton de connexion)
+    ...(window.VIP && window.VIP.on ? { vip: !!window.VIP.isVip() } : {})
   };
 }
 let lastPub = 0;
@@ -62,7 +64,7 @@ async function search(q) {
   return s.docs.map(d => ({ uid: d.id, ...d.data() }));
 }
 // « utilisateur » fictif pour dessiner la carte d'un autre membre
-const asUser = p => ({ uid: p.uid, displayName: p.pseudo, email: '', photoUrl: p.photo || '', xpVendre: Number(p.xpVendre) || 0, metadata: { creationTime: p.depuis || new Date().toISOString() } });
+const asUser = p => ({ uid: p.uid, vip: !!p.vip, displayName: p.pseudo, email: '', photoUrl: p.photo || '', xpVendre: Number(p.xpVendre) || 0, metadata: { creationTime: p.depuis || new Date().toISOString() } });
 const total = p => (Number(p.nPk) || 0) + (Number(p.nOp) || 0);
 
 /* ---------- Panneau « Profils » de la page Mon compte ---------- */
@@ -175,3 +177,4 @@ window.addEventListener('auth-change', async () => {
 window.addEventListener('stats-change', () => { const u = AU() && AU().user; if (u) publish(u); });
 window.PROFILS = { openProfile, openSearch, publish, _test: { search, asUser } };
 window.addEventListener('profil-change', () => { const u = AU() && AU().user; if (u && mine.on) publish(u, true); });
+window.addEventListener('vip-change', () => { const u = AU() && AU().user; if (u && window.VIP && window.VIP.on && mine.on) publish(u, true).catch(() => { }); });
