@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-14",
  "items": [
   {
    "id": "poings-fluides",
@@ -8,7 +8,7 @@
    "nom_jp": "Aura Seeker",
    "code": "ME07",
    "type": "extension",
-   "resume": "Plus de 110 cartes (115 selon Pokécottage) menées par Méga-Lucario Z-ex, avec Méga-Absol Z, Méga-Carchacrok Z et Méga-Floréclat ; avant-premières dès le 23 janvier, sortie sur Live le 4 février. Produits FR : display, Coffret Dresseur d'élite (9 boosters, promo Riolu full art, 45 Énergies), tripack, blister et lot de 6 boosters ; PokeBeach avait d'abord annoncé le 5 février.",
+   "resume": "Plus de 110 cartes (5 Méga-ex, 4 ex, 11 IR, 17 UR, 6 SIR) avec Méga-Lucario Z-ex, Méga-Absol Z-ex, Méga-Carchacrok Z-ex et Méga-Floréclat-ex ; avant-premières du 23 au 31 janvier, premier set EN sorti un samedi. Infos FR non revérifiées.",
    "fr": {
     "date": "2027-02-06",
     "statut": "officiel"
@@ -23,6 +23,18 @@
    },
    "sources": [
     {
+     "titre": "Pokémon.com (EN)",
+     "url": "https://www.pokemon.com/us/news/the-pokemon-tcg-mega-evolution-flowing-fists-expansion-arrives-february-6-2027"
+    },
+    {
+     "titre": "Bulbapedia",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Flowing_Fists_(TCG)"
+    },
+    {
+     "titre": "Metamorph Center",
+     "url": "https://metamorphcenter.com/en/blogs/news/flowing-fists-punos-fluidos-fecha-cartas"
+    },
+    {
      "titre": "Communiqué TPCi (FR)",
      "url": "https://the-pokemon-company-international.prezly.com/les-pokemon-mega-evolution-z-font-leurs-debuts-dans-la-nouvelle-extension-du-jcc-pokemon-bientot-disponible-mega-evolution-poings-fluide"
     },
@@ -33,14 +45,6 @@
     {
      "titre": "PokeBeach",
      "url": "https://www.pokebeach.com/2026/10/flowing-fists-pokemon-tcg-set-to-release-in-february-starring-mega-lucario-z-ex"
-    },
-    {
-     "titre": "Margxt – produits",
-     "url": "https://www.margxt.fr/pokemon-jcc-lextension-poings-fluides-se-devoile/"
-    },
-    {
-     "titre": "Saga Concepts",
-     "url": "https://sagaconcepts.com/blogs/blog/pokemon-tcg-flowing-fists-release-date-prerelease"
     }
    ],
    "image": "https://mcdn.pokemon.com/pokemon-prod/image/upload/c_limit,w_1920/f_auto/v1/live/pcom-cms/static-assets/cms3/fr/img/trading-card-game/tiles/me/me07/announce/me07-169-fr.png"
@@ -52,7 +56,7 @@
    "nom_jp": "",
    "code": "",
    "type": "coffret",
-   "resume": "Sortis le 4 décembre 2026 en EN : Pokébox à 21,99 $ avec 4 boosters et une promo Nymphali-ex ou Amphinobi-ex, et classeurs du 30e anniversaire retardés jusqu'à cette date. Pas de nouvelle extension FR en décembre.",
+   "resume": "Pokébox sorties le 4 décembre 2026 en EN. Coffrets Ultra-Premium Jour/Nuit sortis le 6 novembre, vendus sur invitation par le Pokémon Center US depuis le 2 décembre (lot à 359,98 $).",
    "fr": {
     "date": "",
     "statut": "estimé"
@@ -71,8 +75,12 @@
      "url": "https://www.pokebeach.com/2026/06/30th-celebration-full-english-product-lineup-revealed"
     },
     {
-     "titre": "PokeBeach – report des classeurs",
-     "url": "https://www.pokebeach.com/2026/09/30th-anniversary-binder-collections-delayed-until-december"
+     "titre": "PokeBeach – invitations UPC",
+     "url": "https://www.pokebeach.com/2026/12/pokemon-center-sending-out-invitations-to-purchase-30th-celebration-ultra-premium-collections"
+    },
+    {
+     "titre": "Wazzaverse",
+     "url": "https://www.wazzaverse.com/blogs/news/pokemon-heroic-charge-tins-release-date"
     }
    ],
    "image": ""
@@ -84,7 +92,7 @@
    "nom_jp": "",
    "code": "",
    "type": "coffret",
-   "resume": "Mini Tins citées pour janvier 2027 par un seul blog de boutique ; contenu et date exacte inconnus.",
+   "resume": "Information reposant sur un seul blog de boutique, rien de nouveau trouvé ; fuite fragile.",
    "fr": {
     "date": "",
     "statut": "estimé"
@@ -112,7 +120,7 @@
    "nom_jp": "",
    "code": "",
    "type": "coffret",
-   "resume": "20 boosters Collect & Share de 3 cartes, 2 planches d'étiquettes De/Pour, boîte transformable en boîte aux lettres et 3 planches d'autocollants, 14,99 $. Le 27 janvier annoncé au départ par PokeBeach a été remplacé par la date officielle EN du 15 janvier ; date FR non revérifiée.",
+   "resume": "20 boosters de 3 cartes et planches d'autocollants, 14,99 $. Date EN contradictoire (15 ou 27 janvier), à revérifier en priorité.",
    "fr": {
     "date": "2027-01-15",
     "statut": "fuite"
@@ -131,20 +139,16 @@
      "url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/valentines-box"
     },
     {
-     "titre": "PokeGuardian",
-     "url": "https://www.pokeguardian.com/3429509_pokemon-tcg-valentine-s-box-revealed"
+     "titre": "Polkastarter",
+     "url": "https://polkastarter.com/blog/pokemon-tcg-release-dates"
     },
     {
-     "titre": "PocketMonsters.net",
-     "url": "https://www.pocketmonsters.net/news/9677"
+     "titre": "ScreenRant (27 janvier)",
+     "url": "https://screenrant.com/pokemon-tcg-release-january-2027-collection/"
     },
     {
-     "titre": "GameRant (date initiale du 27 janvier)",
-     "url": "https://gamerant.com/pokemon-tcg-first-ever-valentines-day-set-january-2027/"
-    },
-    {
-     "titre": "JollyCards – calendrier FR",
-     "url": "https://jollycards.fr/pages/calendrier-des-sorties-pokemon"
+     "titre": "Pokécottage (27 janvier)",
+     "url": "https://pokecottage.com/pokemon-set-release-calendar"
     }
    ],
    "image": "https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/series/incrementals/2027/valentines-box/valentines-box-169-en.png"
@@ -156,7 +160,7 @@
    "nom_jp": "",
    "code": "",
    "type": "coffret",
-   "resume": "Promo Pikachu holo (issue d'Ascended Heroes) tamponnée Journée Pokémon, une pièce, 3 boosters et une carte à code Live, 14,99 $.",
+   "resume": "Promo Pikachu tamponnée (Ascended Heroes), pièce, 3 boosters et code Live, 14,99 $. Info venue de PokeBeach, page officielle non vue.",
    "fr": {
     "date": "2027-01-29",
     "statut": "estimé"
@@ -176,14 +180,46 @@
     },
     {
      "titre": "ScreenRant",
-     "url": "https://screenrant.com/pokemon-day-2027-collection-january-release/"
+     "url": "https://screenrant.com/pokemon-tcg-release-january-2027-collection/"
     },
     {
-     "titre": "Tilt",
-     "url": "https://tilt.app/blog/pokemon-day-2027-collection"
+     "titre": "GodisaGeek",
+     "url": "https://godisageek.com/2026/11/pokemon-day-2027-collection/"
     }
    ],
    "image": "https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/1394196102-high-80jguq.jpg"
+  },
+  {
+   "id": "heroic-charge-tins",
+   "nom_fr": "Boîtes métal Heroic Charge",
+   "nom_en": "Heroic Charge Tins",
+   "nom_jp": "",
+   "code": "",
+   "type": "coffret",
+   "resume": "3 boîtes à 26,99 $ (promo Pikachu-ex, Évoli-ex ou Méga-Rayquaza-ex) avec 2 boosters Flowing Fists, 1 Delta Reign et 1 Pitch Black. Révélées par PokeBeach, pas encore listées officiellement.",
+   "fr": {
+    "date": "2027-02",
+    "statut": "estimé"
+   },
+   "en": {
+    "date": "2027-02-12",
+    "statut": "fuite"
+   },
+   "jp": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "sources": [
+    {
+     "titre": "PokeBeach",
+     "url": "https://www.pokebeach.com/2026/12/heroic-charge-tins-revealed-for-february-featuring-pikachu-ex-eevee-ex-and-mega-rayquaza-ex"
+    },
+    {
+     "titre": "The Hobby Bin",
+     "url": "https://thehobbybin.com/blogs/pokemon-tcg-guides/heroic-charge-tins-pikachu-eevee-mega-rayquaza"
+    }
+   ],
+   "image": ""
   },
   {
    "id": "mega-rayquaza-tournoi-premium",
@@ -192,7 +228,7 @@
    "nom_jp": "",
    "code": "",
    "type": "coffret",
-   "resume": "Promo holo Méga-Rayquaza-ex, 3 promos holo (Zinnia's Trust, Adventure Lantern, Mega Rayquaza Cap), Stade Legendary Summit en 2 cartes, 65 protège-cartes Dragon Shield, boîte à deck, pièce et 8 boosters, 49,99 $. D'abord prévu le 20 novembre 2026 ; date FR non revérifiée (31 janvier ou 12 février).",
+   "resume": "49,99 $, 8 boosters, promos et 65 protège-cartes Dragon Shield ; date du 12 février aussi listée par ICv2. Date FR non revérifiée.",
    "fr": {
     "date": "2027-02-12",
     "statut": "fuite"
@@ -211,12 +247,12 @@
      "url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/mega-rayquaza-ex-premium-tournament-collection"
     },
     {
-     "titre": "PocketMonsters.net",
-     "url": "https://www.pocketmonsters.net/news/9672"
+     "titre": "The Hobby Bin",
+     "url": "https://thehobbybin.com/blogs/pokemon-tcg-guides/heroic-charge-tins-pikachu-eevee-mega-rayquaza"
     },
     {
-     "titre": "Hobbiesville",
-     "url": "https://www.hobbiesville.com/products/pokemon-mega-rayquaza-ex-premium-tournament-collection-pre-order"
+     "titre": "Wazzaverse",
+     "url": "https://www.wazzaverse.com/blogs/news/pokemon-heroic-charge-tins-release-date"
     }
    ],
    "image": "https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/series/incrementals/2026/mega-rayquaza-ex-premium-tournament-collection/mega-rayquaza-ex-premium-tournament-collection-169-en.png"
@@ -228,13 +264,13 @@
    "nom_jp": "MEGA x MEGA Parade",
    "code": "",
    "type": "set spécial",
-   "resume": "Set High Class : booster de 10 cartes à 550 ¥ avec une carte rare garantie, Méga-Raichu X et Y en vedette ; Méga-Darkrai-ex 217/165 et Méga-Rayquaza-ex 218/165 signalées par des boutiques (à prendre avec prudence). Pas encore officiel au Japon ; la sortie occidentale en mars n'est qu'une hypothèse de lecteur.",
+   "resume": "Set High Class, dernier de la série MEGA : boosters de 10 cartes à 550 ¥ avec carte rare garantie, Méga-Raichu X et Y, cartes Méga Attaque (Méga-Amphinobi, Méga-Zygarde, Méga-Darkrai, Méga-Rayquaza). Numérotation contradictoire (/178 selon PokeBeach, /165 selon boutiques).",
    "fr": {
-    "date": "2027-03",
+    "date": "2027-04",
     "statut": "estimé"
    },
    "en": {
-    "date": "2027-03",
+    "date": "2027-04",
     "statut": "estimé"
    },
    "jp": {
@@ -243,16 +279,44 @@
    },
    "sources": [
     {
-     "titre": "PokeBeach",
+     "titre": "PokeBeach – date",
      "url": "https://www.pokebeach.com/2026/08/mega-x-mega-parade-high-class-pokemon-tcg-set-to-release-in-february"
     },
     {
-     "titre": "Fuji Card Shop",
-     "url": "https://www.fujicardshop.com/product/mega-x-mega-parade-booster-box-japanese/"
+     "titre": "PokeBeach – cartes Méga",
+     "url": "https://www.pokebeach.com/2026/11/all-mega-evolution-cards-now-known-ahead-of-final-mega-set-several-may-never-be-printed"
     },
     {
-     "titre": "RareCards",
-     "url": "https://rarecards.nl/en/blogs/tcg-blogs/mega-x-mega-parade-pre-order"
+     "titre": "Samurai Sword Tokyo",
+     "url": "https://samuraiswordtokyo.com/blogs/news/pokemon-card-japan-release-schedule-2027"
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "mega-attack-special-set",
+   "nom_fr": "",
+   "nom_en": "",
+   "nom_jp": "MEGA Attack Special Set",
+   "code": "",
+   "type": "coffret",
+   "resume": "Coffret japonais à 3 960 ¥, contenant probablement des promos Méga Attaque ; contenu non confirmé.",
+   "fr": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "en": {
+    "date": "",
+    "statut": "estimé"
+   },
+   "jp": {
+    "date": "2027-03-19",
+    "statut": "fuite"
+   },
+   "sources": [
+    {
+     "titre": "PokeBeach",
+     "url": "https://www.pokebeach.com/2026/11/all-mega-evolution-cards-now-known-ahead-of-final-mega-set-several-may-never-be-printed"
     }
    ],
    "image": ""
@@ -264,13 +328,13 @@
    "nom_jp": "Magma Heartbeat / Lightning Impact / Aurora Ripples",
    "code": "",
    "type": "extension",
-   "resume": "Lancement de la série ex★ : 3 sets de 66 cartes (Entei, Raikou, Suicune) sortant le même jour. Le regroupement en une seule extension occidentale reste une spéculation.",
+   "resume": "Lancement de la série ex★ : 3 sets de 66 cartes chacun hors secrètes (198 au total), boosters de 5 cartes, avec Entei, Raikou et Suicune. Aucune version EN annoncée.",
    "fr": {
-    "date": "",
+    "date": "2027-07",
     "statut": "estimé"
    },
    "en": {
-    "date": "",
+    "date": "2027-07",
     "statut": "estimé"
    },
    "jp": {
@@ -279,20 +343,16 @@
    },
    "sources": [
     {
-     "titre": "PokeBeach",
+     "titre": "PokeBeach – annonce",
      "url": "https://www.pokebeach.com/2026/11/magma-heartbeat-lightning-impact-and-aurora-ripples-to-launch-pokemon-ex%E2%98%85-series-in-may-2027"
     },
     {
-     "titre": "PokeTCGAlerts (X)",
-     "url": "https://x.com/PokeTCGAlerts/status/2127464551067066541"
+     "titre": "PokeBeach – tailles",
+     "url": "https://www.pokebeach.com/2026/11/pokemon-ex%E2%98%85-series-set-sizes-revealed-a-return-to-huge-sets"
     },
     {
-     "titre": "PortalTCG",
-     "url": "https://portaltcg.co.uk/blogs/news/pokemon-exstar-magma-heartbeat-lightning-impact-aurora-ripples-may-2027"
-    },
-    {
-     "titre": "Lv1 Gaming",
-     "url": "https://lv1gaming.com/pokemon-ex-star-tcg-huge-sets-2027/"
+     "titre": "Bill's Archive",
+     "url": "https://billsarchive.com/calendar.html"
     }
    ],
    "image": ""
@@ -301,10 +361,10 @@
    "id": "battle-start-decks-ex-star",
    "nom_fr": "",
    "nom_en": "",
-   "nom_jp": "Battle Start Decks",
+   "nom_jp": "ex★ Battle Start Decks",
    "code": "",
    "type": "deck",
-   "resume": "6 decks de 60 cartes à 1 800 ¥ lancés avec la série ex★ (Archéduc, Braségali, Oyacata, Dedenne, Charmilly, Lucario ; noms FR traduits par l'auteur du rapport). Des accessoires sur le thème Or et Argent sont aussi signalés par PortalTCG.",
+   "resume": "6 decks de 60 cartes : Archéduc, Braségali, Oyacata, Dedenne, Charmilly et Lucario.",
    "fr": {
     "date": "",
     "statut": "estimé"
@@ -320,11 +380,7 @@
    "sources": [
     {
      "titre": "PokeBeach",
-     "url": "https://www.pokebeach.com/2026/11/magma-heartbeat-lightning-impact-and-aurora-ripples-to-launch-pokemon-ex%E2%98%85-series-in-may-2027"
-    },
-    {
-     "titre": "PortalTCG",
-     "url": "https://portaltcg.co.uk/blogs/news/pokemon-exstar-magma-heartbeat-lightning-impact-aurora-ripples-may-2027"
+     "url": "https://www.pokebeach.com/2026/11/pokemon-ex%E2%98%85-series-set-sizes-revealed-a-return-to-huge-sets"
     }
    ],
    "image": ""
