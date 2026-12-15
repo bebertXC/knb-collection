@@ -11,6 +11,11 @@
 import { isCreator } from './profil.js';
 
 export const VIP_ON = false;
+// Mode test, pour ce navigateur seulement : ouvrir knbcollection.com/?viptest=1 (et ?viptest=0 pour l'arrêter).
+// L'abonnement s'active ici sans changer quoi que ce soit pour les autres ; le créateur n'est alors plus VIP d'office.
+try { const q = new URLSearchParams(location.search).get('viptest'); if (q === '1') localStorage.setItem('knb-vip-test', '1'); if (q === '0') localStorage.removeItem('knb-vip-test'); } catch (e) { }
+export const TEST = (() => { try { return localStorage.getItem('knb-vip-test') === '1'; } catch (e) { return false; } })();
+const ON = VIP_ON || TEST;
 export const STRIPE = {
   mois: 'price_1Un4IWBK4o84y3SbadtQC8PX',   // prix mensuel 4,99 € (MODE TEST : à remplacer par le prix réel au lancement)
   an: 'price_1Un4JhBK4o84y3SbMVBtKf5r',     // prix annuel 48 € (MODE TEST : à remplacer par le prix réel au lancement)
@@ -41,8 +46,8 @@ async function refresh() {
   const au = AU(), u = au && au.user;
   const next = { vip: false, createur: false, sub: null, loaded: true };
   if (u) {
-    if (isCreator(u)) { next.vip = true; next.createur = true; }
-    if (VIP_ON && au.fb) {
+    if (isCreator(u) && !TEST) { next.vip = true; next.createur = true; }
+    if (ON && au.fb) {
       try { const t = await u.getIdTokenResult(true); if (t.claims && t.claims.stripeRole === 'vip') next.vip = true; } catch (e) { }
       try {
         const fb = au.fb, q = fb.query(fb.collection(au.db, 'customers', u.uid, 'subscriptions'), fb.where('status', 'in', ['active', 'trialing']));
@@ -71,7 +76,7 @@ export async function essaiUsed(u) {
 }
 // avant de créer une annonce : { ok, reste, raison }
 export async function canCreate(u) {
-  if (!VIP_ON || isVip()) return { ok: true, reste: Infinity };
+  if (!ON || isVip()) return { ok: true, reste: Infinity };
   if (!u) return { ok: false, raison: 'login' };
   const pw = (u.providerData || []).some(p => p.providerId === 'password');
   if (pw && !u.emailVerified) return { ok: false, raison: 'email' };
@@ -80,7 +85,7 @@ export async function canCreate(u) {
 }
 // après la création d'une annonce (les annonces supprimées ne rendent pas de crédit)
 export async function countCreate(u) {
-  if (!VIP_ON || isVip() || !u) return;
+  if (!ON || isVip() || !u) return;
   try { await AU().fb.setDoc(essaiRef(u), { n: AU().fb.increment(1), maj: new Date().toISOString() }, { merge: true }); } catch (e) { }
 }
 
@@ -88,7 +93,7 @@ export async function countCreate(u) {
 async function checkout(plan, btn, msg) {
   const au = AU(), u = au && au.user;
   if (!u) { location.hash = 'compte'; close(); return; }
-  const price = STRIPE[plan]; if (!VIP_ON || !price) { msg.textContent = 'Le paiement arrive très bientôt.'; return; }
+  const price = STRIPE[plan]; if (!ON || !price) { msg.textContent = 'Le paiement arrive très bientôt.'; return; }
   btn.disabled = true; msg.textContent = 'Ouverture du paiement sécurisé…';
   try {
     const fb = au.fb;
@@ -139,7 +144,7 @@ function body(merci) {
   const plans = s.vip ? '' : '<div class="vip-plans">' + PLANS.map(p => '<div class="vip-plan' + (p.top ? ' top' : '') + '">' + (p.top ? '<span class="vip-best">Le plus avantageux</span>' : '') +
     '<h3>' + esc(p.nom) + '</h3><p class="vip-pr"><b>' + esc(p.prix) + '</b> ' + esc(p.per) + '</p><p class="mute">' + esc(p.note) + '</p>' +
     (!u ? '<button type="button" class="primary" id="vipLogin">Se connecter pour s\'abonner</button>'
-      : '<button type="button" class="primary" data-plan="' + p.id + '"' + (VIP_ON ? '' : ' disabled') + '>' + (VIP_ON ? 'S\'abonner' : 'Bientôt disponible') + '</button>') + '</div>').join('') + '</div>';
+      : '<button type="button" class="primary" data-plan="' + p.id + '"' + (ON ? '' : ' disabled') + '>' + (ON ? 'S\'abonner' : 'Bientôt disponible') + '</button>') + '</div>').join('') + '</div>';
   return top +
     '<p class="vip-lead">Soutiens KNB TCG et débloque tous les outils pour ta collection.</p>' +
     '<ul class="vip-perks">' + PERKS.map(p => '<li>' + I(p[0]) + '<div><b>' + esc(p[1]) + '</b><span>' + esc(p[2]) + '</span></div></li>').join('') + '</ul>' +
@@ -162,5 +167,5 @@ export function panel() {
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-vip-open]')) { e.preventDefault(); open(false); } });
 
-window.VIP = { on: VIP_ON, isVip, state, open, canCreate, countCreate, ESSAI, refresh };
+window.VIP = { on: ON, test: TEST, isVip, state, open, canCreate, countCreate, ESSAI, refresh };
 if (document.readyState !== 'loading') fromHash(); else document.addEventListener('DOMContentLoaded', fromHash);
