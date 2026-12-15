@@ -12,8 +12,8 @@ import { isCreator } from './profil.js';
 
 export const VIP_ON = false;
 export const STRIPE = {
-  mois: '',                 // id du prix mensuel 4,99 € (price_…)
-  an: '',                   // id du prix annuel 48 € (price_…)
+  mois: 'price_1Un4IWBK4o84y3SbadtQC8PX',   // prix mensuel 4,99 € (MODE TEST : à remplacer par le prix réel au lancement)
+  an: 'price_1Un4JhBK4o84y3SbMVBtKf5r',     // prix annuel 48 € (MODE TEST : à remplacer par le prix réel au lancement)
   region: 'europe-west1',   // région choisie à l'installation de l'extension
   portal: 'ext-firestore-stripe-payments-createPortalLink'
 };
