@@ -17,8 +17,8 @@ try { const q = new URLSearchParams(location.search).get('viptest'); if (q === '
 export const TEST = (() => { try { return localStorage.getItem('knb-vip-test') === '1'; } catch (e) { return false; } })();
 const ON = VIP_ON || TEST;
 export const STRIPE = {
-  mois: 'price_1Un4IWBK4o84y3SbadtQC8PX',   // prix mensuel 4,99 € (MODE TEST : à remplacer par le prix réel au lancement)
-  an: 'price_1Un4JhBK4o84y3SbMVBtKf5r',     // prix annuel 48 € (MODE TEST : à remplacer par le prix réel au lancement)
+  mois: 'price_1UnMQmBLCcwIWsahk1gH0uxU',   // prix mensuel 4,99 € (mode réel ; test : price_1Un4IWBK4o84y3SbadtQC8PX)
+  an: 'price_1UnMSmBLCcwIWsahsAilTOap',     // prix annuel 48 € (mode réel ; test : price_1Un4JhBK4o84y3SbMVBtKf5r)
   region: 'europe-west1',   // région choisie à l'installation de l'extension
   portal: 'ext-firestore-stripe-payments-createPortalLink'
 };
